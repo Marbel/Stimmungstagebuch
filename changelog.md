@@ -6,7 +6,7 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ### Added
 
-- Deployment workflow for GitHub Pages (not yet run on GitHub)
+- Hosting on GitHub Pages at <https://marbel.github.io/Stimmungstagebuch/>, with a workflow that tests, builds and publishes the app
 
 ## [1.0.0] - 2026-12-01
 

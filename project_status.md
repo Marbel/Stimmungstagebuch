@@ -4,9 +4,9 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. The app is not hosted yet.
+Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried.
 
-The GitHub Pages deployment is set up but has not run on GitHub yet. The remote `origin` points to a public, still empty GitHub repository.
+The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
 ## Milestones
 
@@ -45,18 +45,22 @@ Deployment workflow, on this computer only:
 - The workflow file parses as YAML. A clean copy of the last commit passed `npm ci --ignore-scripts`, all 75 tests and the build, on Windows with Node 26. The workflow uses Linux and Node 24.
 - The built `index.html` refers to its files with relative paths, so the app can be served from a subfolder.
 
+On GitHub, on 2026-12-01:
+
+- The first workflow run succeeded: install, tests and build on Linux with Node 24, then publishing.
+- The published app, in a temporary Chromium profile with a made-up entry: it loaded, started empty, kept the entry after a reload, offered a backup export under the expected name (the file was not opened), showed the entry in the report and produced a one-page PDF. The page's requests went only to its own address. The one console error was a 404, probably for the missing site icon.
+
 ## To verify
 
-- The workflow on GitHub, and the published app: loading it, saving, reloading, printing, and that nothing is loaded from other servers.
-- Use on a real smartphone (only a narrow screen was simulated; this needs hosting).
+- On the published app: the print dialog in a normal browser, and backup import.
+- Use on a real smartphone (only a narrow screen was simulated).
 - A printout on a black-and-white printer, to check that the light grid lines are readable.
 - Printing in Firefox, Safari or on a smartphone. Only Chromium was tried, and paper settings or fonts may differ elsewhere.
 
 ## Next steps
 
 1. Before recording real entries, settle the web address. The account already publishes another Pages site, which shares browser storage with this app: remove that site, use an own domain or another account, or accept the risk. See the known limitations in [project_spec.md](project_spec.md#3-data-storage-and-backup).
-2. Set the repository's Pages source to "GitHub Actions", and push `main` with the version tags.
-3. Check the published app before recording real entries.
+2. Check the published app in a normal browser and on a smartphone before recording real entries.
 
 ## Open decisions
 
