@@ -4,6 +4,8 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
 ### Added
 
 - Weekends are marked in the diagram: gray columns for up to 92 days, and bold, underlined day labels for up to 31 days (checked with PDFs from Chromium, not on paper)
