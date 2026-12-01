@@ -18,10 +18,10 @@ A web app that records a daily mood value and one positive thing for that day. T
 | Field | Rule |
 |---|---|
 | Date | One entry per calendar day, based on the device's local date |
-| Mood value | Required. Whole number from -10 to +5 |
+| Mood value | Required. Whole number from -10 to +10 |
 | Positive thing | Optional text, up to 200 characters |
 
-Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is happy.
+Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is happy, **+10** is manic. The entry slider shows the values -10, -5, 0, +5 and +10.
 
 - Missed days can be added later.
 - Existing entries can be changed.
@@ -53,7 +53,7 @@ Known limitations:
   3. List of positive things below the chart, identified by date
 - **Chart:**
   - X axis: every calendar day in the range
-  - Y axis: fixed from -10 to +5, so that printouts can be compared
+  - Y axis: fixed from -10 to +10, so that printouts can be compared
   - The 0 line is clearly marked as neutral
   - Each recorded day has a visible point
   - A missed day shows as a gap. The line does not connect across it. A recorded day between two missed days still appears as a point.
@@ -65,12 +65,12 @@ Known limitations:
 
 ### MVP: Record and keep entries
 
-- [ ] Enter a mood value and an optional positive thing for today
-- [ ] Pick an earlier date to add or change its entry
-- [ ] See a list of saved entries
+- [x] Enter a mood value and an optional positive thing for today
+- [x] Pick an earlier date to add or change its entry
+- [x] See a list of saved entries
 - [ ] Entries are still there after closing and reopening the browser
 - [ ] Export and import a backup file
-- [ ] A clear error message appears if saving fails
+- [x] A clear error message appears if saving fails
 
 ### V1: Print the diagram
 
@@ -86,9 +86,12 @@ Known limitations:
 - More than one mood value per day
 - Statistics beyond the diagram
 
-## 7. Technical approach (proposed)
+## 7. Technical approach
 
-- Plain HTML, CSS and JavaScript, with no backend
+- Vue 3 with Vite as the build tool, with no backend
+- Tailwind CSS and daisyUI for the design, with light and dark themes that follow the device setting
+- Entry rules, storage and backup in plain JavaScript, separate from the interface
+- Libraries are bundled with the app, so nothing is loaded from other servers
 - Free static web hosting (provider not yet chosen). The host only delivers the app, and entries stay in the browser.
 - The web address should stay the same, because saved entries are tied to it. After a change of address, entries have to be moved with a backup file.
 - Chart drawn as SVG, so that it prints sharply

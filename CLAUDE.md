@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Therapy Diagram is a web app that records a daily mood value (-10 to +5) and an optional positive thing, and prints them as a diagram.
+Therapy Diagram is a web app that records a daily mood value (-10 to +10) and an optional positive thing, and prints them as a diagram.
 
 ## Documentation
 
@@ -21,12 +21,31 @@ Therapy Diagram is a web app that records a daily mood value (-10 to +5) and an 
 
 ## Key constraints
 
-- Plain HTML, CSS and JavaScript with no backend. Ask before adding a framework, library or build step.
+- Vue 3 with Vite, styled with Tailwind CSS and daisyUI. There is no backend. External libraries and design frameworks are allowed to make the interface modern.
+- Install libraries through npm so they are bundled with the app. Do not load scripts, styles or fonts from other servers: any script on the page can read the entries.
 - Entry data stays in the browser. Do not add anything that sends it elsewhere, including analytics or external services.
 - The app and the printout are in German, with dates as `DD.MM.YYYY`. Code, comments, commit messages and documentation are in English.
 - Dates are local calendar days stored as `YYYY-MM-DD`. Do not derive them from `toISOString()`, which uses UTC and can return the wrong day.
 - Never lose or silently overwrite saved entries. A change to the stored data format needs a new data version number and a way to read older data and backups.
 - Mood data is sensitive health data. Use only made-up entries for testing, and never commit real entries or backup files.
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Install dependencies | `npm install` |
+| Run the app at `http://localhost:8000` | `npm run dev` |
+| Run the tests | `npm test` |
+| Build for hosting (output in `dist/`) | `npm run build` |
+
+Saved entries are tied to the address, so keep the port fixed.
+
+## Structure
+
+- `js/`: entry rules, storage and backup in plain JavaScript, with no Vue
+- `src/useJournal.js`: form state and the rules that protect saved entries
+- `src/App.vue` and `src/components/`: the interface
+- `tests/`: tests for the Node test runner
 
 ## Git workflow
 
