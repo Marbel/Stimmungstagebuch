@@ -301,6 +301,8 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     importBackup,
     createBackup,
     createRawBackup,
+    // Reads the stored entries again without touching the form.
+    refresh: reload,
     say,
   };
 }

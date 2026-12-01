@@ -6,6 +6,7 @@ import EntryForm from './components/EntryForm.vue';
 import EntryList from './components/EntryList.vue';
 import BackupPanel from './components/BackupPanel.vue';
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import ReportView from './components/ReportView.vue';
 
 // Reading window.localStorage can throw by itself, so it is only touched inside
 // these calls, where the store handles the error.
@@ -38,6 +39,7 @@ const {
   importBackup,
   createBackup,
   createRawBackup,
+  refresh,
   say,
 } = useJournal({
   store,
@@ -76,17 +78,34 @@ function setPositive(value) {
   clearMessage();
 }
 
+const VIEWS = [
+  { id: 'entry', label: 'Eintragen' },
+  { id: 'report', label: 'Bericht' },
+];
+const view = ref('entry');
+
+// The entry view is only hidden, so unsaved input stays in the form.
+function showView(next) {
+  view.value = next;
+  refreshReport();
+}
+
+function refreshReport() {
+  checkDay();
+  if (view.value === 'report') refresh();
+}
+
 const onVisible = () => {
-  if (document.visibilityState === 'visible') checkDay();
+  if (document.visibilityState === 'visible') refreshReport();
 };
 
 onMounted(() => {
-  window.addEventListener('focus', checkDay);
+  window.addEventListener('focus', refreshReport);
   document.addEventListener('visibilitychange', onVisible);
 });
 
 onBeforeUnmount(() => {
-  window.removeEventListener('focus', checkDay);
+  window.removeEventListener('focus', refreshReport);
   document.removeEventListener('visibilitychange', onVisible);
 });
 
@@ -94,14 +113,28 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
 </script>
 
 <template>
-  <div class="min-h-screen bg-base-200">
-    <main class="mx-auto max-w-5xl px-4 py-6">
-      <header class="mb-6">
+  <div class="min-h-screen bg-base-200 print:min-h-0 print:bg-white">
+    <main class="mx-auto max-w-5xl px-4 py-6 print:max-w-none print:p-0">
+      <header class="mb-4 print:hidden">
         <h1 class="text-3xl font-bold">Stimmungstagebuch</h1>
         <p class="opacity-70">Deine Stimmung und etwas Positives für jeden Tag</p>
       </header>
 
-      <div v-if="storageProblem" role="alert" class="alert alert-error mb-4">
+      <nav aria-label="Ansicht" class="mb-4 flex gap-2 print:hidden">
+        <button
+          v-for="item in VIEWS"
+          :key="item.id"
+          type="button"
+          class="btn h-11"
+          :class="view === item.id ? 'btn-primary' : 'btn-outline'"
+          :aria-current="view === item.id ? 'page' : undefined"
+          @click="showView(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      </nav>
+
+      <div v-if="storageProblem" role="alert" class="alert alert-error mb-4 print:hidden">
         <span>{{ storageMessage }}</span>
         <button
           v-if="blocked"
@@ -113,7 +146,7 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
         </button>
       </div>
 
-      <div class="grid items-start gap-4 lg:grid-cols-2">
+      <div v-show="view === 'entry'" class="grid items-start gap-4 lg:grid-cols-2">
         <div class="min-w-0 space-y-4">
           <EntryForm
             :date="date"
@@ -146,6 +179,15 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
           />
         </div>
       </div>
+
+      <ReportView
+        v-show="view === 'report'"
+        :entries="entries"
+        :today="today"
+        :unsaved="dirty"
+        :unreadable="storageProblem !== null && storageProblem !== 'write-failed'"
+        @refresh="refreshReport"
+      />
     </main>
     <ConfirmDialog ref="confirmDialog" />
   </div>

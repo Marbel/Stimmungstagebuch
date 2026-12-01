@@ -74,9 +74,9 @@ Known limitations:
 
 ### V1: Print the diagram
 
-- [ ] Choose the past week or a custom date range
-- [ ] Preview the report on screen
-- [ ] Print it according to section 4
+- [x] Choose the past week or a custom date range
+- [x] Preview the report on screen
+- [x] Print it according to section 4
 
 ## 6. Out of scope for MVP and V1
 
