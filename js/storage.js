@@ -15,7 +15,7 @@ function copyValidEntries(pairs) {
   const copy = {};
   for (const [date, entry] of pairs) {
     if (!validateEntry(date, entry)) return null;
-    copy[date] = { mood: entry.mood, positive: entry.positive };
+    copy[date] = { mood: entry.mood, positive: entry.positive, event: entry.event };
   }
   return copy;
 }

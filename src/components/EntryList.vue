@@ -67,6 +67,9 @@ const days = computed(() =>
                 </span>
               </span>
             </span>
+            <span v-if="day.event" class="mt-2 block min-w-0 wrap-anywhere">
+              <span class="font-semibold">Ereignis:</span> {{ day.event }}
+            </span>
             <span v-if="day.positive" class="mt-2 block min-w-0 wrap-anywhere">
               {{ day.positive }}
             </span>

@@ -28,7 +28,7 @@ function setup({ backend = memoryBackend(), answer = true } = {}) {
   return { journal, store, backend, state };
 }
 
-const backup = (entries) => JSON.stringify({ version: 1, entries });
+const backup = (entries) => JSON.stringify({ version: 2, entries });
 
 test('saves today and shows it again after a restart', async () => {
   const { journal, backend } = setup();
@@ -68,7 +68,7 @@ test('rejects future dates', async () => {
 
 test('asks before overwriting an entry changed elsewhere', async () => {
   const { journal, store, state } = setup({ answer: false });
-  store.saveEntry('2026-12-01', { mood: 3, positive: 'anderer Tab' });
+  store.saveEntry('2026-12-01', { mood: 3, positive: 'anderer Tab', event: '' });
   journal.mood.value = -1;
   assert.equal(await journal.save(), false);
   assert.equal(state.questions.length, 1);
@@ -133,23 +133,23 @@ test('selecting today after midnight shows the new day', async () => {
 
 test('a cancelled import changes nothing, including new days', async () => {
   const { journal, store } = setup({ answer: false });
-  store.saveEntry('2026-11-01', { mood: 1, positive: '' });
+  store.saveEntry('2026-11-01', { mood: 1, positive: '', event: '' });
   const text = backup({
-    '2026-11-01': { mood: 2, positive: '' },
-    '2026-11-02': { mood: 3, positive: '' },
+    '2026-11-01': { mood: 2, positive: '', event: '' },
+    '2026-11-02': { mood: 3, positive: '', event: '' },
   });
   assert.equal(await journal.importBackup(text), false);
-  assert.deepEqual(store.load().entries, { '2026-11-01': { mood: 1, positive: '' } });
+  assert.deepEqual(store.load().entries, { '2026-11-01': { mood: 1, positive: '', event: '' } });
 });
 
 test('import refills an untouched form and keeps unsaved input', async () => {
   const clean = setup().journal;
-  await clean.importBackup(backup({ '2026-12-01': { mood: 5, positive: 'neu' } }));
+  await clean.importBackup(backup({ '2026-12-01': { mood: 5, positive: 'neu', event: '' } }));
   assert.equal(clean.mood.value, 5);
 
   const { journal, state } = setup();
   journal.mood.value = -2;
-  await journal.importBackup(backup({ '2026-12-01': { mood: 5, positive: 'neu' } }));
+  await journal.importBackup(backup({ '2026-12-01': { mood: 5, positive: 'neu', event: '' } }));
   assert.equal(journal.mood.value, -2);
   state.answer = false;
   assert.equal(await journal.save(), false, 'saving over the imported entry asks first');
@@ -205,11 +205,11 @@ test('asks again if the entry changes while the overwrite question is open', asy
     getToday: () => '2026-12-01',
     confirm: async () => {
       count += 1;
-      if (count === 1) store.saveEntry('2026-12-01', { mood: 7, positive: 'noch neuer' });
+      if (count === 1) store.saveEntry('2026-12-01', { mood: 7, positive: 'noch neuer', event: '' });
       return count === 1;
     },
   });
-  store.saveEntry('2026-12-01', { mood: 3, positive: 'anderer Tab' });
+  store.saveEntry('2026-12-01', { mood: 3, positive: 'anderer Tab', event: '' });
   journal.mood.value = -1;
   assert.equal(await journal.save(), false);
   assert.equal(count, 2);
@@ -231,7 +231,7 @@ test('a failed write keeps the input and reports the error', async () => {
 
 test('deletes the shown entry only after confirmation', async () => {
   const { journal, store, state } = setup({ answer: false });
-  store.saveEntry('2026-11-30', { mood: 2, positive: 'bleibt' });
+  store.saveEntry('2026-11-30', { mood: 2, positive: 'bleibt', event: '' });
   journal.mood.value = 1;
   state.answer = true;
   await journal.save();
@@ -265,7 +265,7 @@ test('asks again before deleting an entry changed elsewhere', async () => {
   const { journal, store, state } = setup();
   journal.mood.value = 1;
   await journal.save();
-  store.saveEntry('2026-12-01', { mood: 8, positive: 'anderer Tab' });
+  store.saveEntry('2026-12-01', { mood: 8, positive: 'anderer Tab', event: '' });
   let count = 0;
   Object.defineProperty(state, 'answer', { get: () => ++count === 1 });
   assert.equal(await journal.remove(), false);
@@ -295,4 +295,33 @@ test('a failed delete keeps the entry and reports the error', async () => {
   assert.equal(await journal.remove(), false);
   assert.equal(store.load().entries['2026-12-01'].mood, 1);
   assert.match(journal.message.value.text, /Löschen fehlgeschlagen/);
+});
+
+test('saves the event as one trimmed line and shows it again', async () => {
+  const { journal, backend } = setup();
+  journal.mood.value = -4;
+  journal.event.value = '  Streit\nim Büro  ';
+  assert.ok(await journal.save());
+  assert.equal(setup({ backend }).journal.event.value, 'Streit im Büro');
+});
+
+test('a changed event counts as unsaved input', async () => {
+  const { journal, state } = setup({ answer: false });
+  journal.event.value = 'Prüfung';
+  assert.ok(journal.dirty.value);
+  assert.equal(await journal.selectDate('2026-11-30'), false);
+  assert.equal(state.questions.length, 1);
+  assert.equal(journal.event.value, 'Prüfung');
+});
+
+test('asks before overwriting an event that changed elsewhere', async () => {
+  const { journal, store, state } = setup();
+  journal.mood.value = 1;
+  await journal.save();
+  store.saveEntry('2026-12-01', { mood: 1, positive: '', event: 'anderer Tab' });
+  state.answer = false;
+  journal.mood.value = 2;
+  assert.equal(await journal.save(), false);
+  assert.equal(state.questions.length, 1);
+  assert.equal(store.load().entries['2026-12-01'].event, 'anderer Tab');
 });

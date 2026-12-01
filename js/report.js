@@ -32,11 +32,14 @@ export function checkRange(start, end, today) {
  * segments:  runs of consecutive recorded days, as lists of { index, mood }. The
  *            line is drawn within a run only, so a missed day stays a gap.
  * positives: { date, text } for the days that have a positive thing
+ * events:    { index, date, text, number } for the days that have a notable event,
+ *            numbered from 1, oldest first
  */
 export function buildReport(entries, start, end) {
   const days = [];
   const segments = [];
   const positives = [];
+  const events = [];
   let run = null;
 
   for (let date = start; date <= end; date = addDays(date, 1)) {
@@ -46,13 +49,17 @@ export function buildReport(entries, start, end) {
       run.push({ index: days.length, mood: entry.mood });
       const text = entry.positive.trim();
       if (text) positives.push({ date, text });
+      const event = entry.event.trim();
+      if (event) {
+        events.push({ index: days.length, date, text: event, number: events.length + 1 });
+      }
     } else {
       run = null;
     }
     days.push({ date, mood: entry ? entry.mood : null });
   }
 
-  return { days, segments, positives };
+  return { days, segments, positives, events };
 }
 
 // Longest ranges with a label under every day.
@@ -90,6 +97,56 @@ export function axisLabels(days, weekday) {
     .filter(({ index }) => index % step === 0);
 }
 
+/**
+ * Short ranges have room for the text of an event below its date. Longer ranges
+ * show its number there and explain it in a legend below the chart.
+ */
+export function showsEventText(dayCount) {
+  return dayCount <= DAYS_WITH_WEEKDAY;
+}
+
+/**
+ * Puts event numbers that would overlap into separate rows. `position` gives the
+ * centre of an event and `width` the width of its number, in the same unit.
+ * Returns the events with a `row`, counted from 0.
+ */
+export function markerRows(events, position, width, gap) {
+  const rowEnds = [];
+  return events.map((event) => {
+    const left = position(event) - width(event) / 2;
+    let row = rowEnds.findIndex((end) => end + gap <= left);
+    if (row === -1) row = rowEnds.length;
+    rowEnds[row] = left + width(event);
+    return { ...event, row };
+  });
+}
+
+// Estimated height of what the events add to the first page, in millimetres.
+const PLOT_WIDTH = 255;
+const EVENT_CHAR_WIDTH = 1.5;
+const EVENT_LINE_HEIGHT = 3.4;
+// The legend is one running line across the page.
+const LEGEND_LINE_WIDTH = 277;
+const LEGEND_LINE_HEIGHT = 3.8;
+const LEGEND_ITEM_EXTRA = 9; // number and the space after the text
+const LEGEND_TITLE_WIDTH = 38;
+// The numbers in the chart and the space above the legend.
+const LEGEND_MARGIN = 4;
+
+export function eventsHeight(dayCount, events) {
+  if (events.length === 0) return 0;
+  if (showsEventText(dayCount)) {
+    const charsPerLine = Math.floor((PLOT_WIDTH / dayCount - 1) / EVENT_CHAR_WIDTH);
+    const longest = Math.max(...events.map(({ text }) => text.length));
+    return Math.ceil(longest / charsPerLine) * EVENT_LINE_HEIGHT;
+  }
+  const width = events.reduce(
+    (sum, { text }) => sum + text.length * EVENT_CHAR_WIDTH + LEGEND_ITEM_EXTRA,
+    LEGEND_TITLE_WIDTH,
+  );
+  return LEGEND_MARGIN + Math.ceil(width / LEGEND_LINE_WIDTH) * LEGEND_LINE_HEIGHT;
+}
+
 // Estimated space for the list on the first page, in millimetres: two columns.
 const LIST_COLUMN_HEIGHT = 84;
 const LIST_SIZES = [
@@ -102,9 +159,9 @@ const SMALLEST_POINTS = 8; // the smallest size the spec allows
 /**
  * The font size of the list in points: the largest one that is expected to keep
  * the report on one page. This is an estimate. If the list is longer, it simply
- * continues on the next page.
+ * continues on the next page. `usedHeight` is the space taken by events.
  */
-export function listFontSize(positives) {
+export function listFontSize(positives, usedHeight = 0) {
   // Fills the columns one after the other, because an entry is never split.
   const fits = ({ points, charsPerLine }) => {
     const lineHeight = points * 0.3528 * 1.3;
@@ -112,7 +169,7 @@ export function listFontSize(positives) {
     let filled = 0;
     for (const { text } of positives) {
       const height = Math.ceil(text.length / charsPerLine) * lineHeight + 1;
-      if (filled + height > LIST_COLUMN_HEIGHT) {
+      if (filled + height > LIST_COLUMN_HEIGHT - usedHeight) {
         columns += 1;
         filled = 0;
       }

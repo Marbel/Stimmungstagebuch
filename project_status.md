@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
+Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. The notable event is built on the branch `feature/notable-event`, which is not committed, merged or published yet. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
 
 The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
@@ -20,7 +20,7 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 
 ## Tested
 
-- 84 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
+- 97 automated tests pass on `feature/notable-event` (`npm test`) and the production build succeeds (`npm run build`).
 - The MVP checks below were made for version 0.1.0.
 - In the built-in browser with made-up entries: saving, reloading the page, earlier days, typing a date, unsaved-input and changed-entry warnings (with simulated answers, before the app had its own dialog), invalid and cancelled imports, damaged stored data, a failed save, HTML shown as plain text, and a 375 px wide screen. The page loaded nothing from other servers.
 - The midnight change is covered by automated tests only.
@@ -63,14 +63,26 @@ On GitHub, on 2026-12-01:
 - After the notice and deletion were merged into `main`, all 84 tests and the build passed on this computer. The workflow run for that push also succeeded.
 - The published app after that run, in Playwright's browser with a made-up entry: it started empty, showed the notice, saved the entry and deleted it after the confirmation. The loaded resources all came from its own address. The one console error was a 404 for `favicon.ico`.
 
+Notable event, on the feature branch, on 2026-12-01:
+
+- The 97 tests and the build pass. They include reading version 1 data and backups.
+- In Chromium through Playwright against the dev server, in a temporary browser context with made-up entries: loading version 1 data left the stored text unchanged, and the first save rewrote it as version 2. The event was saved without surrounding spaces. The entry view fit a 375 px wide screen. There were no console errors.
+- Report PDFs on one page: 7 and 14 days with an event every day; 31 days with 0, 4, 8, 12, 16 or 31 short events and a positive thing of up to 45 characters every day. The fullest used 186.7 of the 190 mm. 90 days took two pages and 366 days six.
+- Checked by eye: a 31-day and a 90-day report. With very long or wide event texts on every day, an earlier layout of the legend wrapped them completely; a month like that can need a second page. This case was not measured again with the final legend.
+- In Claude's built-in browser with the dark theme and three earlier made-up version 1 entries: they loaded, and saving a fourth day with an event converted the data to version 2 with the earlier moods and texts unchanged. Typed text stopped at 40 characters. The event appeared below its date in the week report, and as a number with a legend for 01.11.2026 to 01.12.2026. The entry was still there after a reload, there were no console errors and nothing loaded from other servers. The original stored data was restored afterwards.
+- Not checked: a printout on paper and the published app.
+
 ## To verify
 
 - On the published app: the print dialog in a normal browser, and backup import.
 - Use on a real smartphone (only a narrow screen was simulated).
 - A printout on a black-and-white printer, to check that the light grid lines are readable.
+- The notable event in a normal browser, and a printout of it on paper.
 - Printing in Firefox, Safari or on a smartphone. Only Chromium was tried, and paper settings or fonts may differ elsewhere.
 
 ## Next steps
+
+- Review the notable event, then commit, merge and publish it. Export a backup before opening the new version, if real entries exist.
 
 1. Before recording real entries, settle the web address. The account already publishes another Pages site, which shares browser storage with this app: remove that site, use an own domain or another account, or accept the risk. See the known limitations in [project_spec.md](project_spec.md#3-data-storage-and-backup).
 2. Check the published app in a normal browser and on a smartphone before recording real entries.

@@ -2,11 +2,12 @@
 import { computed } from 'vue';
 import { formatGerman, weekdayGerman } from '../../js/dates.js';
 import { MOOD_MAX, MOOD_MIN } from '../../js/entries.js';
-import { axisLabels } from '../../js/report.js';
+import { axisLabels, markerRows, showsEventText } from '../../js/report.js';
 
 const props = defineProps({
   days: { type: Array, required: true },
   segments: { type: Array, required: true },
+  events: { type: Array, default: () => [] },
 });
 
 // One unit of the drawing is one millimetre on paper, so the sizes below are the
@@ -41,6 +42,31 @@ const dayMarks = computed(() =>
     : labels.value.map(({ index }) => index),
 );
 
+// Events stand below their day: as text in columns under the drawing, or as
+// numbers inside it that the legend of the report explains.
+const textEvents = computed(() => (showsEventText(props.days.length) ? props.events : []));
+
+const MARKER_TOP = PLOT.bottom + 10.5;
+const MARKER_HEIGHT = 3.8;
+const MARKER_STEP = 4.4;
+const markerWidth = ({ number }) => String(number).length * 1.8 + 1.4;
+const markers = computed(() =>
+  showsEventText(props.days.length)
+    ? []
+    : markerRows(props.events, ({ index }) => x(index), markerWidth, 0.5),
+);
+const height = computed(() => {
+  const rows = Math.max(0, ...markers.value.map(({ row }) => row + 1));
+  return Math.max(HEIGHT, MARKER_TOP + rows * MARKER_STEP);
+});
+
+// The columns of the event text line up with the days of the drawing.
+const eventColumns = computed(() => ({
+  paddingLeft: `${(PLOT.left / WIDTH) * 100}%`,
+  paddingRight: `${((WIDTH - PLOT.right) / WIDTH) * 100}%`,
+  gridTemplateColumns: `repeat(${props.days.length}, minmax(0, 1fr))`,
+}));
+
 const formatMood = (value) => (value > 0 ? `+${value}` : String(value).replace('-', '−'));
 
 const summary = computed(() => {
@@ -51,92 +77,131 @@ const summary = computed(() => {
 </script>
 
 <template>
-  <svg
-    class="block w-full"
-    :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
-    role="img"
-    :aria-label="summary"
-    font-size="3.2"
-    fill="#000"
-  >
-    <line
-      v-for="value in GRID_VALUES"
-      :key="`grid-${value}`"
-      :x1="PLOT.left"
-      :x2="PLOT.right"
-      :y1="y(value)"
-      :y2="y(value)"
-      :stroke="LABELLED_VALUES.includes(value) ? '#999' : '#ddd'"
-      stroke-width="0.2"
-    />
-    <line
-      v-for="index in dayMarks"
-      :key="`day-${index}`"
-      :x1="x(index)"
-      :x2="x(index)"
-      :y1="PLOT.bottom"
-      :y2="PLOT.bottom + 1.5"
-      stroke="#000"
-      stroke-width="0.25"
-    />
-    <rect
-      :x="PLOT.left"
-      :y="PLOT.top"
-      :width="PLOT.right - PLOT.left"
-      :height="PLOT.bottom - PLOT.top"
-      fill="none"
-      stroke="#666"
-      stroke-width="0.25"
-    />
-
-    <!-- The neutral line is dashed, so that it cannot be mistaken for the mood line. -->
-    <line
-      :x1="PLOT.left"
-      :x2="PLOT.right"
-      :y1="y(0)"
-      :y2="y(0)"
-      stroke="#000"
-      stroke-width="0.45"
-      stroke-dasharray="2.5 1.5"
-    />
-
-    <g text-anchor="end">
-      <text
-        v-for="value in LABELLED_VALUES"
-        :key="`value-${value}`"
-        :x="PLOT.left - 2"
-        :y="y(value) + 1.1"
-        :font-weight="value === 0 ? 700 : 400"
-      >
-        {{ formatMood(value) }}
-      </text>
-      <text :x="PLOT.left - 2" :y="y(0) + 4.8" font-weight="700">neutral</text>
-    </g>
-
-    <g text-anchor="middle">
-      <template v-for="label in labels" :key="`label-${label.index}`">
-        <text :x="x(label.index)" :y="PLOT.bottom + 5">{{ label.top }}</text>
-        <text v-if="label.bottom" :x="x(label.index)" :y="PLOT.bottom + 9">{{ label.bottom }}</text>
-      </template>
-    </g>
-
-    <polyline
-      v-for="line in lines"
-      :key="line"
-      :points="line"
-      fill="none"
-      stroke="#000"
-      stroke-width="0.7"
-      stroke-linejoin="round"
-    />
-    <circle
-      v-for="point in points"
-      :key="`point-${point.index}`"
-      :cx="x(point.index)"
-      :cy="y(point.mood)"
-      :r="radius"
+  <div>
+    <svg
+      class="block w-full"
+      :viewBox="`0 0 ${WIDTH} ${height}`"
+      role="img"
+      :aria-label="summary"
+      font-size="3.2"
+      fill="#000"
     >
-      <title>{{ formatGerman(days[point.index].date) }}: {{ formatMood(point.mood) }}</title>
-    </circle>
-  </svg>
+      <line
+        v-for="value in GRID_VALUES"
+        :key="`grid-${value}`"
+        :x1="PLOT.left"
+        :x2="PLOT.right"
+        :y1="y(value)"
+        :y2="y(value)"
+        :stroke="LABELLED_VALUES.includes(value) ? '#999' : '#ddd'"
+        stroke-width="0.2"
+      />
+      <line
+        v-for="index in dayMarks"
+        :key="`day-${index}`"
+        :x1="x(index)"
+        :x2="x(index)"
+        :y1="PLOT.bottom"
+        :y2="PLOT.bottom + 1.5"
+        stroke="#000"
+        stroke-width="0.25"
+      />
+      <rect
+        :x="PLOT.left"
+        :y="PLOT.top"
+        :width="PLOT.right - PLOT.left"
+        :height="PLOT.bottom - PLOT.top"
+        fill="none"
+        stroke="#666"
+        stroke-width="0.25"
+      />
+
+      <!-- The neutral line is dashed, so that it cannot be mistaken for the mood line. -->
+      <line
+        :x1="PLOT.left"
+        :x2="PLOT.right"
+        :y1="y(0)"
+        :y2="y(0)"
+        stroke="#000"
+        stroke-width="0.45"
+        stroke-dasharray="2.5 1.5"
+      />
+
+      <g text-anchor="end">
+        <text
+          v-for="value in LABELLED_VALUES"
+          :key="`value-${value}`"
+          :x="PLOT.left - 2"
+          :y="y(value) + 1.1"
+          :font-weight="value === 0 ? 700 : 400"
+        >
+          {{ formatMood(value) }}
+        </text>
+        <text :x="PLOT.left - 2" :y="y(0) + 4.8" font-weight="700">neutral</text>
+      </g>
+
+      <g text-anchor="middle">
+        <template v-for="label in labels" :key="`label-${label.index}`">
+          <text :x="x(label.index)" :y="PLOT.bottom + 5">{{ label.top }}</text>
+          <text v-if="label.bottom" :x="x(label.index)" :y="PLOT.bottom + 9">{{ label.bottom }}</text>
+        </template>
+      </g>
+
+      <polyline
+        v-for="line in lines"
+        :key="line"
+        :points="line"
+        fill="none"
+        stroke="#000"
+        stroke-width="0.7"
+        stroke-linejoin="round"
+      />
+      <circle
+        v-for="point in points"
+        :key="`point-${point.index}`"
+        :cx="x(point.index)"
+        :cy="y(point.mood)"
+        :r="radius"
+      >
+        <title>{{ formatGerman(days[point.index].date) }}: {{ formatMood(point.mood) }}</title>
+      </circle>
+
+      <!-- Event numbers in rows below the day labels. -->
+      <g text-anchor="middle" font-size="2.85" font-weight="700">
+        <g v-for="marker in markers" :key="`event-${marker.index}`">
+          <title>{{ formatGerman(marker.date) }}: {{ marker.text }}</title>
+          <rect
+            :x="x(marker.index) - markerWidth(marker) / 2"
+            :y="MARKER_TOP + marker.row * MARKER_STEP"
+            :width="markerWidth(marker)"
+            :height="MARKER_HEIGHT"
+            fill="#fff"
+            stroke="#000"
+            stroke-width="0.2"
+          />
+          <text :x="x(marker.index)" :y="MARKER_TOP + marker.row * MARKER_STEP + 2.9">
+            {{ marker.number }}
+          </text>
+        </g>
+      </g>
+    </svg>
+
+    <!-- At least 8 pt. The browser wraps and hyphenates the text within its day. -->
+    <ul
+      v-if="textEvents.length"
+      class="grid text-[8pt] leading-[1.2]"
+      :style="eventColumns"
+      aria-label="Besondere Ereignisse"
+    >
+      <li
+        v-for="item in textEvents"
+        :key="item.date"
+        class="row-start-1 min-w-0 px-[0.5mm] text-center wrap-anywhere hyphens-auto"
+        :style="{ gridColumnStart: item.index + 1 }"
+        lang="de"
+      >
+        <span class="sr-only">{{ formatGerman(item.date) }}: </span>{{ item.text }}
+      </li>
+    </ul>
+  </div>
 </template>

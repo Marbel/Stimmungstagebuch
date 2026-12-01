@@ -24,6 +24,7 @@ const {
   date,
   mood,
   positive,
+  event,
   entries,
   message,
   dirty,
@@ -76,6 +77,11 @@ function setMood(value) {
 
 function setPositive(value) {
   positive.value = value;
+  clearMessage();
+}
+
+function setEvent(value) {
+  event.value = value;
   clearMessage();
 }
 
@@ -159,6 +165,7 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
             :today="today"
             :mood="mood"
             :positive="positive"
+            :event="event"
             :existing="hasStoredEntry"
             :dirty="dirty"
             :blocked="blocked"
@@ -166,6 +173,7 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
             @today="selectToday"
             @update:mood="setMood"
             @update:positive="setPositive"
+            @update:event="setEvent"
             @save="save"
             @delete="remove"
           />

@@ -4,7 +4,7 @@ Status: Draft, with no open questions.
 
 ## 1. Goal
 
-A web app that records a daily mood value and one positive thing for that day. The past week or a custom date range can be printed as a diagram, so that the mood trend is visible together with the positive things.
+A web app that records a daily mood value, one positive thing and one notable event for that day. The past week or a custom date range can be printed as a diagram, so that the mood trend is visible together with the positive things.
 
 ### Platform and language
 
@@ -20,6 +20,7 @@ A web app that records a daily mood value and one positive thing for that day. T
 | Date | One entry per calendar day, based on the device's local date |
 | Mood value | Required. Whole number from -10 to +10 |
 | Positive thing | Optional text, up to 200 characters |
+| Notable event | Optional text, up to 40 characters, for something that could explain a better or worse day |
 
 Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is happy, **+10** is manic. The entry slider shows the values -10, -5, 0, +5 and +10.
 
@@ -37,6 +38,8 @@ Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is 
 - **Export:** download all entries as a backup file (JSON), named `therapy-diagram-backup-YYYY-MM-DD.json`.
 - **Import:** restore entries from a backup file.
   - The file is checked before anything changes. An invalid file leaves the existing data untouched.
+  - Backups of older data versions can be imported. Data version 1 has no notable events.
+  - Overwriting replaces the whole day. A backup without an event for that day removes a saved event.
   - If the file contains days that already have entries, the app asks for confirmation before overwriting them.
 
 Known limitations:
@@ -52,7 +55,7 @@ Known limitations:
 - **Format:** A4 landscape, readable in black and white. No information depends on color.
 - **Layout:**
   1. Header with title and date range
-  2. Mood line chart at the top
+  2. Mood line chart at the top, with the notable events directly below the dates
   3. List of positive things below the chart, identified by date
 - **Chart:**
   - X axis: every calendar day in the range
@@ -60,9 +63,12 @@ Known limitations:
   - The 0 line is clearly marked as neutral
   - Each recorded day has a visible point
   - A missed day shows as a gap. The line does not connect across it. A recorded day between two missed days still appears as a point.
+- **Notable events:** each stands below the date of its day.
+  - Up to 16 days: the text itself, wrapped within the width of its day
+  - More than 16 days: a number in a box, counted from 1 with the oldest first. Numbers that would overlap move to another row. A legend between the chart and the list gives the text for each number as one running line, which saves height.
 - **List:** days without a positive thing are left out of the list. Their mood value still appears in the chart.
 - **Typical use:** most printouts cover 1 or 2 weeks, and most positive things are shorter than 50 characters. The layout is designed for this case first.
-- **Page length:** a range of up to 1 month should fit on a single page. The text stays complete and at least 8 pt. If a month with unusually long texts does not fit, the list continues onto a second page. For longer ranges, the list can continue onto further pages. An entry in the list is not split across two pages.
+- **Page length:** a range of up to 1 month should fit on a single page. This includes a notable event on every day, if the texts are short. The text stays complete and at least 8 pt. If a month with unusually long texts does not fit, the list continues onto a second page. For longer ranges, the list can continue onto further pages. An entry in the list is not split across two pages.
 
 ## 5. Milestones
 
@@ -80,6 +86,10 @@ Known limitations:
 - [x] Choose the past week or a custom date range
 - [x] Preview the report on screen
 - [x] Print it according to section 4
+
+### After V1
+
+- [x] Record a notable event for a day and show it below the date in the diagram
 
 ## 6. Out of scope for MVP and V1
 
@@ -100,8 +110,8 @@ Known limitations:
 - The web address should stay the same, because saved entries are tied to it. After a change of address, entries have to be moved with a backup file.
 - Chart drawn as SVG, so that it prints sharply
 - Printing through the browser's print dialog, which can also save a PDF
-- Each entry stored with its date (`YYYY-MM-DD`), mood value and positive thing
-- A version number in the stored data and backup files, so that later format changes can be handled
+- Each entry stored with its date (`YYYY-MM-DD`), mood value, positive thing and notable event
+- A version number in the stored data and backup files, so that later format changes can be handled. The current data version is 2. Version 1, without notable events, is still read. Stored version 1 data is rewritten as version 2 at the next save, deletion or import. App versions up to 1.1.0 reject version 2 data as newer and do not overwrite it.
 
 ## 8. Open questions
 
