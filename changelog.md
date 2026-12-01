@@ -4,6 +4,8 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
 ### Added
 
 - An optional notable event for each day, up to 40 characters. The report shows it below the date: as text for up to 16 days, and as a number with a legend for longer ranges.
