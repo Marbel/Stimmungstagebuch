@@ -48,6 +48,12 @@ export function addDays(iso, count) {
 
 const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
+/** True for a Saturday or Sunday. */
+export function isWeekend(iso) {
+  const weekday = utcDay(iso).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
+
 /** The German name of the weekday. Its first two letters are the short form. */
 export function weekdayGerman(iso) {
   return WEEKDAYS[utcDay(iso).getUTCDay()];
