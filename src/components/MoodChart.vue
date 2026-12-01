@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { formatGerman, weekdayGerman } from '../../js/dates.js';
 import { MOOD_MAX, MOOD_MIN } from '../../js/entries.js';
-import { axisLabels, markerRows, showsEventText } from '../../js/report.js';
+import { axisLabels, markerRows, shadedDays, showsEventText } from '../../js/report.js';
 
 const props = defineProps({
   days: { type: Array, required: true },
@@ -36,6 +36,12 @@ const lines = computed(() =>
 const points = computed(() => props.segments.flat());
 
 const labels = computed(() => axisLabels(props.days, (date) => weekdayGerman(date).slice(0, 2)));
+const weekends = computed(() => shadedDays(props.days));
+// Weekend shading reaches down behind the day labels, and ends above the event
+// numbers and the event text.
+const SHADE_BOTTOM = PLOT.bottom + 10.2;
+// The underline of a weekend label stands below its last line.
+const underlineY = ({ bottom }) => PLOT.bottom + (bottom ? 9.9 : 6);
 const dayMarks = computed(() =>
   props.days.length <= MOST_DAY_MARKS
     ? props.days.map((_, index) => index)
@@ -86,6 +92,16 @@ const summary = computed(() => {
       font-size="3.2"
       fill="#000"
     >
+      <!-- Drawn first, so that the grid and the mood line stay on top. -->
+      <rect
+        v-for="index in weekends"
+        :key="`weekend-${index}`"
+        :x="PLOT.left + index * slot"
+        :y="PLOT.top"
+        :width="slot"
+        :height="SHADE_BOTTOM - PLOT.top"
+        fill="#e8e8e8"
+      />
       <line
         v-for="value in GRID_VALUES"
         :key="`grid-${value}`"
@@ -93,7 +109,7 @@ const summary = computed(() => {
         :x2="PLOT.right"
         :y1="y(value)"
         :y2="y(value)"
-        :stroke="LABELLED_VALUES.includes(value) ? '#999' : '#ddd'"
+        :stroke="LABELLED_VALUES.includes(value) ? '#999' : '#ccc'"
         stroke-width="0.2"
       />
       <line
@@ -141,10 +157,23 @@ const summary = computed(() => {
       </g>
 
       <g text-anchor="middle">
-        <template v-for="label in labels" :key="`label-${label.index}`">
+        <g
+          v-for="label in labels"
+          :key="`label-${label.index}`"
+          :font-weight="label.weekend ? 700 : 400"
+        >
           <text :x="x(label.index)" :y="PLOT.bottom + 5">{{ label.top }}</text>
           <text v-if="label.bottom" :x="x(label.index)" :y="PLOT.bottom + 9">{{ label.bottom }}</text>
-        </template>
+          <line
+            v-if="label.weekend"
+            :x1="x(label.index) - slot * 0.35"
+            :x2="x(label.index) + slot * 0.35"
+            :y1="underlineY(label)"
+            :y2="underlineY(label)"
+            stroke="#000"
+            stroke-width="0.4"
+          />
+        </g>
       </g>
 
       <polyline

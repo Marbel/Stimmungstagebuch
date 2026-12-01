@@ -1,6 +1,6 @@
 // What the printed report shows (project_spec.md section 4).
 
-import { addDays, isValidIsoDate } from './dates.js';
+import { addDays, isValidIsoDate, isWeekend } from './dates.js';
 
 export const EARLIEST_REPORT_DATE = '1900-01-01';
 // A mistyped year must not make the app draw hundreds of thousands of days.
@@ -68,8 +68,10 @@ const DAYS_WITH_EVERY_LABEL = 31;
 const MAX_THINNED_LABELS = 18;
 
 /**
- * Labels of the day axis, as { index, top, bottom }. `weekday` turns a date into
- * its short name. Short ranges name every day. Longer ranges label fewer days.
+ * Labels of the day axis, as { index, top, bottom, weekend }. `weekday` turns a
+ * date into its short name. Short ranges name every day. Longer ranges label
+ * fewer days. `weekend` marks a label to be highlighted, which happens only while
+ * every day has one: a few highlighted labels would look like all the weekends.
  */
 export function axisLabels(days, weekday) {
   const dayOf = (date) => date.slice(8);
@@ -81,6 +83,7 @@ export function axisLabels(days, weekday) {
       index,
       top: weekday(date),
       bottom: dayMonth(date),
+      weekend: isWeekend(date),
     }));
   }
   if (days.length <= DAYS_WITH_EVERY_LABEL) {
@@ -89,12 +92,22 @@ export function axisLabels(days, weekday) {
       index,
       top: `${dayOf(date)}.`,
       bottom: index === 0 || dayOf(date) === '01' ? `${monthOf(date)}.` : '',
+      weekend: isWeekend(date),
     }));
   }
   const step = Math.ceil(days.length / MAX_THINNED_LABELS);
   return days
-    .map(({ date }, index) => ({ index, top: dayMonth(date), bottom: '' }))
+    .map(({ date }, index) => ({ index, top: dayMonth(date), bottom: '', weekend: false }))
     .filter(({ index }) => index % step === 0);
+}
+
+// Longest range with shaded weekends. Beyond it they become thin stripes.
+const DAYS_WITH_SHADING = 92;
+
+/** The positions of the Saturdays and Sundays whose columns are shaded. */
+export function shadedDays(days) {
+  if (days.length > DAYS_WITH_SHADING) return [];
+  return days.flatMap(({ date }, index) => (isWeekend(date) ? [index] : []));
 }
 
 /**

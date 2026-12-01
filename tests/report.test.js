@@ -10,6 +10,7 @@ import {
   listFontSize,
   markerRows,
   pastWeek,
+  shadedDays,
   showsEventText,
 } from '../js/report.js';
 
@@ -108,15 +109,15 @@ test('a range without entries has no points and no list', () => {
 test('short ranges label every day with weekday and date', () => {
   const labels = axisLabels(daysFrom('2026-11-30', 14), short);
   assert.equal(labels.length, 14);
-  assert.deepEqual(labels[0], { index: 0, top: 'Mo', bottom: '30.11.' });
+  assert.deepEqual(labels[0], { index: 0, top: 'Mo', bottom: '30.11.', weekend: false });
 });
 
 test('a month labels every day and names the month where it starts', () => {
   const labels = axisLabels(daysFrom('2026-11-15', 31), short);
   assert.equal(labels.length, 31);
-  assert.deepEqual(labels[0], { index: 0, top: '15.', bottom: '11.' });
-  assert.deepEqual(labels[1], { index: 1, top: '16.', bottom: '' });
-  assert.deepEqual(labels[16], { index: 16, top: '01.', bottom: '12.' });
+  assert.deepEqual(labels[0], { index: 0, top: '15.', bottom: '11.', weekend: true });
+  assert.deepEqual(labels[1], { index: 1, top: '16.', bottom: '', weekend: false });
+  assert.deepEqual(labels[16], { index: 16, top: '01.', bottom: '12.', weekend: false });
 });
 
 test('long ranges label fewer days', () => {
@@ -175,4 +176,23 @@ test('events take space from the list', () => {
   assert.ok(eventsHeight(31, events(31)) > eventsHeight(31, events(4)));
   const list = Array.from({ length: 14 }, () => ({ text: 'x'.repeat(45) }));
   assert.ok(listFontSize(list, 45) < listFontSize(list));
+});
+
+test('weekend labels are highlighted while every day has a label', () => {
+  const weekends = (count) =>
+    axisLabels(daysFrom('2026-11-30', count), short)
+      .filter(({ weekend }) => weekend)
+      .map(({ index }) => index);
+  assert.deepEqual(weekends(7), [5, 6]);
+  assert.deepEqual(weekends(31), [5, 6, 12, 13, 19, 20, 26, 27]);
+  assert.deepEqual(weekends(32), []);
+});
+
+test('weekends are shaded for ranges of up to 92 days', () => {
+  // 30.11.2026 is a Monday.
+  assert.deepEqual(shadedDays(daysFrom('2026-11-30', 14)), [5, 6, 12, 13]);
+  assert.deepEqual(shadedDays(daysFrom('2026-11-29', 1)), [0]);
+  assert.deepEqual(shadedDays(daysFrom('2026-11-30', 5)), []);
+  assert.equal(shadedDays(daysFrom('2026-11-30', 92)).length, 26);
+  assert.deepEqual(shadedDays(daysFrom('2026-11-30', 93)), []);
 });

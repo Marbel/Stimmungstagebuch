@@ -63,6 +63,9 @@ Known limitations:
   - The 0 line is clearly marked as neutral
   - Each recorded day has a visible point
   - A missed day shows as a gap. The line does not connect across it. A recorded day between two missed days still appears as a point.
+- **Weekends:** Saturdays and Sundays are marked. Public holidays are not.
+  - Up to 92 days: their columns are shaded light gray, from the top of the chart down behind the day labels. The shading does not continue behind event numbers or event texts. Longer ranges have no shading.
+  - Up to 31 days: their day labels are also bold and underlined, so that they can be recognized if the gray prints poorly. Longer ranges label only some days, so no label is highlighted.
 - **Notable events:** each stands below the date of its day.
   - Up to 16 days: the text itself, wrapped within the width of its day
   - More than 16 days: a number in a box, counted from 1 with the oldest first. Numbers that would overlap move to another row. A legend between the chart and the list gives the text for each number as one running line, which saves height.
@@ -90,6 +93,7 @@ Known limitations:
 ### After V1
 
 - [x] Record a notable event for a day and show it below the date in the diagram
+- [x] Mark weekends in the diagram
 
 ## 6. Out of scope for MVP and V1
 

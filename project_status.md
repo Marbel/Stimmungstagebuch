@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. The notable event is built on the branch `feature/notable-event`, which is not committed, merged or published yet. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
+Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Version 1.2.0 added the notable event and is released and published. Weekend marking is built on the branch `feature/weekend-marking`, which is not committed, merged or published yet. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
 
 The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
@@ -20,7 +20,7 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 
 ## Tested
 
-- 97 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
+- 99 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
 - The MVP checks below were made for version 0.1.0.
 - In the built-in browser with made-up entries: saving, reloading the page, earlier days, typing a date, unsaved-input and changed-entry warnings (with simulated answers, before the app had its own dialog), invalid and cancelled imports, damaged stored data, a failed save, HTML shown as plain text, and a 375 px wide screen. The page loaded nothing from other servers.
 - The midnight change is covered by automated tests only.
@@ -82,8 +82,15 @@ Reported by the user on 2026-12-01, after the release:
 - The question of the web address, with the browser storage shared with another Pages site, is resolved. How it was resolved was not stated.
 - The check of the published app in a normal browser and on a smartphone, which was to include printing and backup import, is resolved. Details were not reported.
 
+Weekend marking, before committing, on 2026-12-01:
+
+- The 99 tests and the build pass.
+- In Chromium through Playwright against the dev server, in a temporary browser context with made-up entries, for ranges of 7, 14, 16, 17, 31, 32, 92 and 93 days ending on 01.12.2026: shading appeared up to 92 days and not at 93, and highlighted labels up to 31 days and not at 32. Ranges up to 32 days gave one-page PDFs, and 92 and 93 days two pages. There were no console errors.
+- Checked by eye: the 14-day and 31-day PDFs and a screenshot of the 92-day report. The chart has the same size as before. The earlier page-length cases were not measured again.
+
 ## To verify
 
+- The weekend shading and the darker grid lines on a black-and-white printer.
 - A printout on a black-and-white printer, to check that the light grid lines are readable.
 - A printout of the notable event on paper.
 - Printing in Firefox, Safari or on a smartphone. Only Chromium was tried, and paper settings or fonts may differ elsewhere.
