@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried.
+Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Since then, deleting a single entry and a notice about local storage have been added and published. They are listed as unreleased in [changelog.md](changelog.md).
 
 The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
@@ -20,7 +20,7 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 
 ## Tested
 
-- 75 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
+- 84 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
 - The MVP checks below were made for version 0.1.0.
 - In the built-in browser with made-up entries: saving, reloading the page, earlier days, typing a date, unsaved-input and changed-entry warnings (with simulated answers, before the app had its own dialog), invalid and cancelled imports, damaged stored data, a failed save, HTML shown as plain text, and a 375 px wide screen. The page loaded nothing from other servers.
 - The midnight change is covered by automated tests only.
@@ -40,11 +40,11 @@ V1, in Chromium through Playwright with made-up entries, in a temporary browser 
 - On screen in the built-in browser, with made-up entries for 01.11.2026 to 01.12.2026 (25 of 31 days recorded): all 25 points matched the stored values, the six missed days were gaps, a single day between two of them was a point, and the list showed the 21 days with text at 11 pt. The report content was 168.9 mm high, within the 190 mm of a page. There were no console errors.
 - Checked by the user, as reported on 2026-12-01: the print preview showed the month report on one A4 landscape page.
 
-Local-storage notice (branch `feature/delete-entry`, not yet published), on 2026-12-01:
+Local-storage notice, before publishing, on 2026-12-01:
 
 - The 75 tests and the build pass. In Chromium through Playwright against the dev server, the notice was checked by eye in the entry view at 1100 px and 375 px wide, with no horizontal scrolling at 375 px. It is hidden with print styles. The one console error was the missing site icon (`favicon.ico`). The report view and the dark theme were not checked with the notice.
 
-Deleting a single entry (branch `feature/delete-entry`, not yet published), on 2026-12-01:
+Deleting a single entry, before publishing, on 2026-12-01:
 
 - 84 automated tests pass, including 9 for deleting, and the build succeeds.
 - In the built-in browser with the dark theme: a made-up entry was added for an empty day, and the delete button appeared only once it was saved. The dialog had the focus on "Abbrechen", and Enter right after opening it kept the entry. Confirming deleted only that entry, left the three other test entries unchanged and showed a message. There were no console errors. At 375 px the button fit without horizontal scrolling. The local-storage notice also showed in the dark theme.
@@ -59,6 +59,9 @@ On GitHub, on 2026-12-01:
 
 - The first workflow run succeeded: install, tests and build on Linux with Node 24, then publishing.
 - The published app, in a temporary Chromium profile with a made-up entry: it loaded, started empty, kept the entry after a reload, offered a backup export under the expected name (the file was not opened), showed the entry in the report and produced a one-page PDF. The page's requests went only to its own address. The one console error was a 404, probably for the missing site icon.
+
+- After the notice and deletion were merged into `main`, all 84 tests and the build passed on this computer. The workflow run for that push also succeeded.
+- The published app after that run, in Playwright's browser with a made-up entry: it started empty, showed the notice, saved the entry and deleted it after the confirmation. The loaded resources all came from its own address. The one console error was a 404 for `favicon.ico`.
 
 ## To verify
 
@@ -79,4 +82,4 @@ On GitHub, on 2026-12-01:
 
 ## Known issues
 
-None.
+- The site has no icon, so the browser logs a 404 for `favicon.ico`.
