@@ -70,7 +70,12 @@ Notable event, before the release, on 2026-12-01:
 - Report PDFs on one page: 7 and 14 days with an event every day; 31 days with 0, 4, 8, 12, 16 or 31 short events and a positive thing of up to 45 characters every day. The fullest used 186.7 of the 190 mm. 90 days took two pages and 366 days six.
 - Checked by eye: a 31-day and a 90-day report. With very long or wide event texts on every day, an earlier layout of the legend wrapped them completely; a month like that can need a second page. This case was not measured again with the final legend.
 - In Claude's built-in browser with the dark theme and three earlier made-up version 1 entries: they loaded, and saving a fourth day with an event converted the data to version 2 with the earlier moods and texts unchanged. Typed text stopped at 40 characters. The event appeared below its date in the week report, and as a number with a legend for 01.11.2026 to 01.12.2026. The entry was still there after a reload, there were no console errors and nothing loaded from other servers. The original stored data was restored afterwards.
-- Not checked: a printout on paper and the published app.
+- Not checked before the release: a printout on paper and the published app.
+
+Release 1.2.0, on 2026-12-01:
+
+- Before the push, the 97 tests and the build passed on this computer. The workflow run for the release succeeded: install, tests, build and publishing.
+- The published app after that run, in a temporary Playwright browser context with a made-up entry: it started empty, showed the event field, saved the entry as version 2 and kept it after a reload. The report showed the event, and its PDF had one page. The page's requests went only to its own address. The one console error was a 404 for `favicon.ico`. Opening version 1 data and importing a backup were not tried on the published app.
 
 ## To verify
 
@@ -82,10 +87,8 @@ Notable event, before the release, on 2026-12-01:
 
 ## Next steps
 
-- Check version 1.2.0 on the published app. Data saved with it cannot be read by version 1.1.0 or earlier.
-
 1. Before recording real entries, settle the web address. The account already publishes another Pages site, which shares browser storage with this app: remove that site, use an own domain or another account, or accept the risk. See the known limitations in [project_spec.md](project_spec.md#3-data-storage-and-backup).
-2. Check the published app in a normal browser and on a smartphone before recording real entries.
+2. Check the published app in a normal browser and on a smartphone before recording real entries. Data saved with version 1.2.0 cannot be read by version 1.1.0 or earlier.
 
 ## Open decisions
 
