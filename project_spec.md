@@ -40,6 +40,7 @@ Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is 
 Known limitations:
 
 - Data is tied to one browser on one device, and to the address the app is opened from.
+- The browser separates storage by host name, not by path. All GitHub Pages sites of one account share `<username>.github.io`, so any of them could read or delete the entries. The account that hosts the app should publish no other Pages site there, unless the app gets its own domain.
 - Clearing browser data deletes the entries, and some browsers may also remove them automatically. A backup file protects against this.
 - Local storage and backup files are not encrypted. Anyone with access to the device, browser profile or file can read them.
 
@@ -92,7 +93,8 @@ Known limitations:
 - Tailwind CSS and daisyUI for the design, with light and dark themes that follow the device setting
 - Entry rules, storage and backup in plain JavaScript, separate from the interface
 - Libraries are bundled with the app, so nothing is loaded from other servers
-- Free static web hosting (provider not yet chosen). The host only delivers the app, and entries stay in the browser.
+- Free static web hosting with GitHub Pages. The host only delivers the app, and entries stay in the browser. On a free GitHub account, this needs a public repository.
+- A GitHub Actions workflow tests, builds and publishes the app on every push to `main`. Its actions are pinned to a commit.
 - The web address should stay the same, because saved entries are tied to it. After a change of address, entries have to be moved with a backup file.
 - Chart drawn as SVG, so that it prints sharply
 - Printing through the browser's print dialog, which can also save a PDF

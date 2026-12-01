@@ -46,10 +46,12 @@ Saved entries are tied to the address, so keep the port fixed.
 - `src/useJournal.js`: form state and the rules that protect saved entries
 - `src/App.vue` and `src/components/`: the interface
 - `tests/`: tests for the Node test runner
+- `.github/workflows/deploy.yml`: tests, builds and publishes the app to GitHub Pages
 
 ## Git workflow
 
 - `main` holds working code only.
+- Pushing `main` to GitHub publishes the app on the public website.
 - Develop each new feature or fix on its own branch, created from an up-to-date `main`:
   - `feature/<short-name>` for new functionality
   - `fix/<short-name>` for bug fixes

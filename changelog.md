@@ -4,6 +4,10 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Added
+
+- Deployment workflow for GitHub Pages (not yet run on GitHub)
+
 ## [1.0.0] - 2026-12-01
 
 ### Added
