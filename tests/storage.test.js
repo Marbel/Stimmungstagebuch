@@ -246,3 +246,47 @@ for (const [name, backend] of unusableBackends) {
     assert.deepEqual(store.mergeEntries({ '2026-03-01': { mood: 0, positive: '' } }), expected);
   });
 }
+
+test('removing a day keeps all other days, including ones written elsewhere', () => {
+  const backend = fakeBackend();
+  const store = createStore(backend);
+  store.saveEntry('2026-03-01', { mood: 1, positive: 'weg' });
+  createStore(backend).saveEntry('2026-03-02', { mood: 2, positive: 'bleibt' });
+
+  const expected = { ok: true, entries: { '2026-03-02': { mood: 2, positive: 'bleibt' } } };
+  assert.deepEqual(store.removeEntry('2026-03-01'), expected);
+  assert.deepEqual(createStore(backend).load(), expected);
+});
+
+test('removing the last day leaves a valid empty document', () => {
+  const backend = fakeBackend(documentText({ '2026-03-01': { mood: 1, positive: '' } }));
+  createStore(backend).removeEntry('2026-03-01');
+  assert.equal(backend.items.get(KEY), documentText({}));
+});
+
+test('removing a day without an entry writes nothing', () => {
+  const backend = fakeBackend(documentText({ '2026-03-01': { mood: 1, positive: '' } }));
+  const store = createStore(backend);
+  for (const date of ['2026-03-02', '__proto__', undefined]) {
+    assert.equal(store.removeEntry(date).ok, true);
+  }
+  assert.equal(backend.writes, 0);
+});
+
+test('removing does not overwrite unreadable data, and a failed write keeps the entry', () => {
+  const corrupt = fakeBackend('kaputt');
+  assert.deepEqual(createStore(corrupt).removeEntry('2026-03-01'), {
+    ok: false,
+    reason: 'invalid',
+  });
+  assert.equal(corrupt.items.get(KEY), 'kaputt');
+
+  const raw = documentText({ '2026-03-01': { mood: 1, positive: '' } });
+  const full = fakeBackend(raw);
+  full.setItem = throwing;
+  assert.deepEqual(createStore(full).removeEntry('2026-03-01'), {
+    ok: false,
+    reason: 'write-failed',
+  });
+  assert.equal(full.items.get(KEY), raw);
+});

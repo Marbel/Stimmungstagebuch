@@ -26,12 +26,14 @@ Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is 
 - Missed days can be added later.
 - Existing entries can be changed.
 - Saving a day that already has an entry updates it and never creates a second one.
+- A single entry can be deleted from the form that shows its day. The app asks for confirmation first, mentions any unsaved input that would be discarded, and asks again if the entry has changed in the meantime. Other days are not changed. Deleting cannot be undone in the app.
 
 ## 3. Data storage and backup
 
 - Entries are saved in the browser's local storage and are available the next time the app is opened.
 - There is no server, user account or synchronization between devices.
 - The app does not send entry data anywhere.
+- A notice below the title, in both views but not on the printout, says that entries are saved only in this browser on this device, and are not stored online or sent to a server.
 - **Export:** download all entries as a backup file (JSON), named `therapy-diagram-backup-YYYY-MM-DD.json`.
 - **Import:** restore entries from a backup file.
   - The file is checked before anything changes. An invalid file leaves the existing data untouched.

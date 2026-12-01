@@ -41,18 +41,29 @@ export function createStore(backend) {
     return parseDocument(stored.raw);
   }
 
-  /** Adds or replaces the given days and keeps all other stored days. */
-  function write(incoming) {
-    const current = load();
-    if (!current.ok) return current;
-
-    const entries = { ...current.entries, ...incoming };
+  function persist(entries) {
     try {
       backend.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, entries }));
     } catch {
       return failure('write-failed');
     }
     return { ok: true, entries };
+  }
+
+  /** Adds or replaces the given days and keeps all other stored days. */
+  function write(incoming) {
+    const current = load();
+    if (!current.ok) return current;
+    return persist({ ...current.entries, ...incoming });
+  }
+
+  /** Removes one day and keeps all others. A day without an entry writes nothing. */
+  function removeEntry(date) {
+    const current = load();
+    if (!current.ok) return current;
+    if (!Object.hasOwn(current.entries, date)) return current;
+    const { [date]: removed, ...entries } = current.entries;
+    return persist(entries);
   }
 
   function saveEntry(date, entry) {
@@ -69,5 +80,5 @@ export function createStore(backend) {
     return incoming ? write(incoming) : failure('invalid-entry');
   }
 
-  return { load, saveEntry, mergeEntries, readRaw };
+  return { load, saveEntry, removeEntry, mergeEntries, readRaw };
 }

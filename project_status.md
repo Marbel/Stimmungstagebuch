@@ -40,6 +40,16 @@ V1, in Chromium through Playwright with made-up entries, in a temporary browser 
 - On screen in the built-in browser, with made-up entries for 01.11.2026 to 01.12.2026 (25 of 31 days recorded): all 25 points matched the stored values, the six missed days were gaps, a single day between two of them was a point, and the list showed the 21 days with text at 11 pt. The report content was 168.9 mm high, within the 190 mm of a page. There were no console errors.
 - Checked by the user, as reported on 2026-12-01: the print preview showed the month report on one A4 landscape page.
 
+Local-storage notice (branch `feature/delete-entry`, not yet published), on 2026-12-01:
+
+- The 75 tests and the build pass. In Chromium through Playwright against the dev server, the notice was checked by eye in the entry view at 1100 px and 375 px wide, with no horizontal scrolling at 375 px. It is hidden with print styles. The one console error was the missing site icon (`favicon.ico`). The report view and the dark theme were not checked with the notice.
+
+Deleting a single entry (branch `feature/delete-entry`, not yet published), on 2026-12-01:
+
+- 84 automated tests pass, including 9 for deleting, and the build succeeds.
+- In the built-in browser with the dark theme: a made-up entry was added for an empty day, and the delete button appeared only once it was saved. The dialog had the focus on "Abbrechen", and Enter right after opening it kept the entry. Confirming deleted only that entry, left the three other test entries unchanged and showed a message. There were no console errors. At 375 px the button fit without horizontal scrolling. The local-storage notice also showed in the dark theme.
+- Covered by automated tests only: unsaved input, an entry changed or deleted elsewhere, a failed write and unreadable data. The button was not checked in the light theme.
+
 Deployment workflow, on this computer only:
 
 - The workflow file parses as YAML. A clean copy of the last commit passed `npm ci --ignore-scripts`, all 75 tests and the build, on Windows with Node 26. The workflow uses Linux and Node 24.
@@ -66,7 +76,6 @@ On GitHub, on 2026-12-01:
 
 - The spec does not limit a report range. The app currently allows at most 366 days and no end date in the future. Should the spec say so?
 - Damaged stored data blocks both saving and importing. Recovery currently means downloading the raw data and clearing the site data in the browser. Should the app offer a confirmed reset?
-- Should a single entry be deletable? An entry saved on the wrong date can be changed but not removed.
 
 ## Known issues
 

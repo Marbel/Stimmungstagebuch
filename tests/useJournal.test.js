@@ -228,3 +228,71 @@ test('a failed write keeps the input and reports the error', async () => {
   assert.equal(journal.positive.value, 'bleibt');
   assert.match(journal.message.value.text, /fehlgeschlagen/);
 });
+
+test('deletes the shown entry only after confirmation', async () => {
+  const { journal, store, state } = setup({ answer: false });
+  store.saveEntry('2026-11-30', { mood: 2, positive: 'bleibt' });
+  journal.mood.value = 1;
+  state.answer = true;
+  await journal.save();
+
+  state.answer = false;
+  assert.equal(await journal.remove(), false);
+  assert.match(state.questions.at(-1), /01\.12\.2026 löschen/);
+  assert.equal(store.load().entries['2026-12-01'].mood, 1);
+
+  state.answer = true;
+  assert.ok(await journal.remove());
+  assert.deepEqual(Object.keys(store.load().entries), ['2026-11-30']);
+  assert.equal(journal.mood.value, null);
+  assert.equal(journal.hasStoredEntry.value, false);
+  assert.equal(journal.dirty.value, false);
+  assert.match(journal.message.value.text, /gelöscht/);
+});
+
+test('the delete question mentions unsaved input', async () => {
+  const { journal, state } = setup();
+  journal.mood.value = 1;
+  await journal.save();
+  journal.positive.value = 'noch nicht gespeichert';
+  state.answer = false;
+  await journal.remove();
+  assert.match(state.questions.at(-1), /ungespeicherte Eingabe/);
+  assert.equal(journal.positive.value, 'noch nicht gespeichert');
+});
+
+test('asks again before deleting an entry changed elsewhere', async () => {
+  const { journal, store, state } = setup();
+  journal.mood.value = 1;
+  await journal.save();
+  store.saveEntry('2026-12-01', { mood: 8, positive: 'anderer Tab' });
+  let count = 0;
+  Object.defineProperty(state, 'answer', { get: () => ++count === 1 });
+  assert.equal(await journal.remove(), false);
+  assert.equal(count, 2);
+  assert.match(state.questions.at(-1), /inzwischen geändert/);
+  assert.equal(store.load().entries['2026-12-01'].mood, 8);
+});
+
+test('an entry already deleted elsewhere keeps unsaved input', async () => {
+  const { journal, store } = setup();
+  journal.mood.value = 1;
+  await journal.save();
+  journal.positive.value = 'bleibt';
+  store.removeEntry('2026-12-01');
+  assert.equal(await journal.remove(), false);
+  assert.equal(journal.positive.value, 'bleibt');
+  assert.equal(journal.hasStoredEntry.value, false);
+});
+
+test('a failed delete keeps the entry and reports the error', async () => {
+  const { journal, backend, store } = setup();
+  journal.mood.value = 1;
+  await journal.save();
+  backend.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  assert.equal(await journal.remove(), false);
+  assert.equal(store.load().entries['2026-12-01'].mood, 1);
+  assert.match(journal.message.value.text, /Löschen fehlgeschlagen/);
+});
