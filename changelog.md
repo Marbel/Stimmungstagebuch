@@ -4,6 +4,13 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
+### Added
+
+- V1: a report view for the past 7 days or a custom date range, with a preview on screen
+- V1: print layout for A4 landscape in black and white, with the mood chart above the dated list of positive things (checked with PDFs from Chromium and, for a month, in a print preview; not yet on paper)
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

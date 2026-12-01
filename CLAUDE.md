@@ -42,7 +42,7 @@ Saved entries are tied to the address, so keep the port fixed.
 
 ## Structure
 
-- `js/`: entry rules, storage and backup in plain JavaScript, with no Vue
+- `js/`: entry rules, storage, backup and report data in plain JavaScript, with no Vue
 - `src/useJournal.js`: form state and the rules that protect saved entries
 - `src/App.vue` and `src/components/`: the interface
 - `tests/`: tests for the Node test runner

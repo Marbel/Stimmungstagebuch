@@ -30,3 +30,25 @@ export function formatGerman(iso) {
   const [year, month, day] = iso.split('-');
   return `${day}.${month}.${year}`;
 }
+
+// Calendar arithmetic is done in UTC, so no time zone or clock change can shift
+// the day. setUTCFullYear also keeps years below 100 unchanged.
+function utcDay(iso, offset = 0) {
+  const [year, month, day] = iso.split('-').map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day + offset);
+  return date;
+}
+
+/** The calendar day a number of days later, or earlier if negative. */
+export function addDays(iso, count) {
+  const date = utcDay(iso, count);
+  return `${pad(date.getUTCFullYear(), 4)}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+}
+
+const WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+
+/** The German name of the weekday. Its first two letters are the short form. */
+export function weekdayGerman(iso) {
+  return WEEKDAYS[utcDay(iso).getUTCDay()];
+}

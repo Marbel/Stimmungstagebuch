@@ -3,3 +3,19 @@
 @plugin 'daisyui' {
   themes: light --default, dark --prefersdark;
 }
+
+/* The printed report (project_spec.md section 4). ReportSheet.vue fits this page. */
+@page {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  /* The dark theme must not reach the paper. */
+  :root,
+  body {
+    background: #fff !important;
+    color: #000;
+    color-scheme: light;
+  }
+}

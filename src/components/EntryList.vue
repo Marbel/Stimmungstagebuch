@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { formatGerman } from '../../js/dates.js';
+import { formatGerman, weekdayGerman } from '../../js/dates.js';
 
 const props = defineProps({
   entries: { type: Object, required: true },
@@ -8,25 +8,6 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['select']);
-
-const WEEKDAYS = [
-  'Sonntag',
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-];
-
-// The calendar day is built and read in UTC, so the time zone cannot shift it.
-// setUTCFullYear also keeps years below 100 unchanged.
-function weekday(iso) {
-  const [year, month, day] = iso.split('-').map(Number);
-  const date = new Date(0);
-  date.setUTCFullYear(year, month - 1, day);
-  return WEEKDAYS[date.getUTCDay()];
-}
 
 function formatMood(mood) {
   if (mood > 0) return `+${mood}`;
@@ -75,7 +56,7 @@ const days = computed(() =>
             <span class="flex items-start justify-between gap-3">
               <span class="min-w-0">
                 <span class="block font-semibold tabular-nums">{{ formatGerman(day.date) }}</span>
-                <span class="block text-sm text-base-content/70">{{ weekday(day.date) }}</span>
+                <span class="block text-sm text-base-content/70">{{ weekdayGerman(day.date) }}</span>
               </span>
               <span class="flex flex-wrap items-center justify-end gap-2">
                 <span v-if="day.date === selected" class="text-sm font-semibold">
