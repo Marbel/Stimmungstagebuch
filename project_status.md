@@ -88,6 +88,11 @@ Weekend marking, before committing, on 2026-12-01:
 - In Chromium through Playwright against the dev server, in a temporary browser context with made-up entries, for ranges of 7, 14, 16, 17, 31, 32, 92 and 93 days ending on 01.12.2026: shading appeared up to 92 days and not at 93, and highlighted labels up to 31 days and not at 32. Ranges up to 32 days gave one-page PDFs, and 92 and 93 days two pages. There were no console errors.
 - Checked by eye: the 14-day and 31-day PDFs and a screenshot of the 92-day report. The chart has the same size as before. The earlier page-length cases were not measured again.
 
+Release 1.3.0, on 2026-12-01:
+
+- Before the push, the 99 tests and the build passed on this computer. The workflow run for the release succeeded.
+- The published app after that run, in a temporary Playwright browser context with made-up entries for 31 days: it started empty, and the report of the past 7 days had two shaded columns, two highlighted labels and a one-page PDF. The PDF was not checked by eye, and longer ranges were not tried on the published app. The page's requests went only to its own address. The one console error was a 404 for `favicon.ico`.
+
 ## To verify
 
 - The weekend shading and the darker grid lines on a black-and-white printer.
