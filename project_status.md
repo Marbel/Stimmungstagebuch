@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Since then, deleting a single entry and a notice about local storage have been added and published. They are listed as unreleased in [changelog.md](changelog.md).
+Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
 
 The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
