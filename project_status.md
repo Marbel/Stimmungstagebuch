@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 1.1.0 is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. Version 1.2.0 added the notable event and is released and published. Weekend marking is built on the branch `feature/weekend-marking`, which is not committed, merged or published yet. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
+Version 1.3.0 is released on `main`. It marks weekends in the diagram. All MVP and V1 items are done and tested. A printout on paper has not been tried. Version 1.2.0 added the notable event and is released and published. Version 1.1.0 adds deleting a single entry and a notice about local storage, and is the first release since the app was published online (see [changelog.md](changelog.md)).
 
 The app is published at <https://marbel.github.io/Stimmungstagebuch/>.
 
