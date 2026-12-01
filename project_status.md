@@ -77,18 +77,20 @@ Release 1.2.0, on 2026-12-01:
 - Before the push, the 97 tests and the build passed on this computer. The workflow run for the release succeeded: install, tests, build and publishing.
 - The published app after that run, in a temporary Playwright browser context with a made-up entry: it started empty, showed the event field, saved the entry as version 2 and kept it after a reload. The report showed the event, and its PDF had one page. The page's requests went only to its own address. The one console error was a 404 for `favicon.ico`. Opening version 1 data and importing a backup were not tried on the published app.
 
+Reported by the user on 2026-12-01, after the release:
+
+- The question of the web address, with the browser storage shared with another Pages site, is resolved. How it was resolved was not stated.
+- The check of the published app in a normal browser and on a smartphone, which was to include printing and backup import, is resolved. Details were not reported.
+
 ## To verify
 
-- On the published app: the print dialog in a normal browser, and backup import.
-- Use on a real smartphone (only a narrow screen was simulated).
 - A printout on a black-and-white printer, to check that the light grid lines are readable.
-- The notable event in a normal browser, and a printout of it on paper.
+- A printout of the notable event on paper.
 - Printing in Firefox, Safari or on a smartphone. Only Chromium was tried, and paper settings or fonts may differ elsewhere.
 
 ## Next steps
 
-1. Before recording real entries, settle the web address. The account already publishes another Pages site, which shares browser storage with this app: remove that site, use an own domain or another account, or accept the risk. See the known limitations in [project_spec.md](project_spec.md#3-data-storage-and-backup).
-2. Check the published app in a normal browser and on a smartphone before recording real entries. Data saved with version 1.2.0 cannot be read by version 1.1.0 or earlier.
+None planned. Data saved with version 1.2.0 cannot be read by version 1.1.0 or earlier.
 
 ## Open decisions
 
