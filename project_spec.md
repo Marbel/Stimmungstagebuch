@@ -1,0 +1,101 @@
+# Therapy Diagram: Project Specification
+
+Status: Draft, with no open questions.
+
+## 1. Goal
+
+A web app that records a daily mood value and one positive thing for that day. The past week or a custom date range can be printed as a diagram, so that the mood trend is visible together with the positive things.
+
+### Platform and language
+
+- The app is opened at a web address.
+- The PC is the main device. Smartphone use should be possible, so the layout also works on a small screen.
+- PC and smartphone each keep their own entries. A backup file can move entries from one to the other, but there is no automatic synchronization.
+- The app and the printout are in **German**, with dates as `DD.MM.YYYY`.
+
+## 2. Daily entry rules
+
+| Field | Rule |
+|---|---|
+| Date | One entry per calendar day, based on the device's local date |
+| Mood value | Required. Whole number from -10 to +5 |
+| Positive thing | Optional text, up to 200 characters |
+
+Mood scale: **-10** is depression, **0** is a completely neutral day, **+5** is happy.
+
+- Missed days can be added later.
+- Existing entries can be changed.
+- Saving a day that already has an entry updates it and never creates a second one.
+
+## 3. Data storage and backup
+
+- Entries are saved in the browser's local storage and are available the next time the app is opened.
+- There is no server, user account or synchronization between devices.
+- The app does not send entry data anywhere.
+- **Export:** download all entries as a backup file (JSON), named `therapy-diagram-backup-YYYY-MM-DD.json`.
+- **Import:** restore entries from a backup file.
+  - The file is checked before anything changes. An invalid file leaves the existing data untouched.
+  - If the file contains days that already have entries, the app asks for confirmation before overwriting them.
+
+Known limitations:
+
+- Data is tied to one browser on one device, and to the address the app is opened from.
+- Clearing browser data deletes the entries, and some browsers may also remove them automatically. A backup file protects against this.
+- Local storage and backup files are not encrypted. Anyone with access to the device, browser profile or file can read them.
+
+## 4. Printed report
+
+- **Range:** the past week (the last 7 days including today) or a custom start and end date, both included.
+- **Format:** A4 landscape, readable in black and white. No information depends on color.
+- **Layout:**
+  1. Header with title and date range
+  2. Mood line chart at the top
+  3. List of positive things below the chart, identified by date
+- **Chart:**
+  - X axis: every calendar day in the range
+  - Y axis: fixed from -10 to +5, so that printouts can be compared
+  - The 0 line is clearly marked as neutral
+  - Each recorded day has a visible point
+  - A missed day shows as a gap. The line does not connect across it. A recorded day between two missed days still appears as a point.
+- **List:** days without a positive thing are left out of the list. Their mood value still appears in the chart.
+- **Typical use:** most printouts cover 1 or 2 weeks, and most positive things are shorter than 50 characters. The layout is designed for this case first.
+- **Page length:** a range of up to 1 month should fit on a single page. The text stays complete and at least 8 pt. If a month with unusually long texts does not fit, the list continues onto a second page. For longer ranges, the list can continue onto further pages. An entry in the list is not split across two pages.
+
+## 5. Milestones
+
+### MVP: Record and keep entries
+
+- [ ] Enter a mood value and an optional positive thing for today
+- [ ] Pick an earlier date to add or change its entry
+- [ ] See a list of saved entries
+- [ ] Entries are still there after closing and reopening the browser
+- [ ] Export and import a backup file
+- [ ] A clear error message appears if saving fails
+
+### V1: Print the diagram
+
+- [ ] Choose the past week or a custom date range
+- [ ] Preview the report on screen
+- [ ] Print it according to section 4
+
+## 6. Out of scope for MVP and V1
+
+- User accounts, cloud storage and synchronization
+- Password protection and encryption
+- Reminders and notifications
+- More than one mood value per day
+- Statistics beyond the diagram
+
+## 7. Technical approach (proposed)
+
+- Plain HTML, CSS and JavaScript, with no backend
+- Free static web hosting (provider not yet chosen). The host only delivers the app, and entries stay in the browser.
+- The web address should stay the same, because saved entries are tied to it. After a change of address, entries have to be moved with a backup file.
+- Chart drawn as SVG, so that it prints sharply
+- Printing through the browser's print dialog, which can also save a PDF
+- Each entry stored with its date (`YYYY-MM-DD`), mood value and positive thing
+- A version number in the stored data and backup files, so that later format changes can be handled
+
+## 8. Open questions
+
+None at the moment.
