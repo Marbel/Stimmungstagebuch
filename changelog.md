@@ -7,6 +7,8 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 ### Added
 
 - Hosting on GitHub Pages at <https://marbel.github.io/Stimmungstagebuch/>, with a workflow that tests, builds and publishes the app
+- Deleting a single entry, after a confirmation
+- A notice below the title that entries are saved only in this browser on this device, and are not stored online
 
 ## [1.0.0] - 2026-12-01
 

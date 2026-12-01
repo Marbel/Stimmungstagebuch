@@ -13,7 +13,14 @@ const props = defineProps({
   dirty: { type: Boolean, default: false },
   blocked: { type: Boolean, default: false },
 });
-const emit = defineEmits(['update:date', 'today', 'update:mood', 'update:positive', 'save']);
+const emit = defineEmits([
+  'update:date',
+  'today',
+  'update:mood',
+  'update:positive',
+  'save',
+  'delete',
+]);
 
 const dateId = useId();
 const positiveId = useId();
@@ -143,6 +150,14 @@ function onSubmit() {
           :aria-describedby="blocked ? blockedId : undefined"
         >
           {{ existing ? 'Änderung speichern' : 'Speichern' }}
+        </button>
+        <button
+          v-if="existing"
+          type="button"
+          class="btn btn-outline btn-error btn-block mt-2 h-11"
+          @click="emit('delete')"
+        >
+          Eintrag löschen
         </button>
         <p v-if="blocked" :id="blockedId" class="text-center text-sm">
           Speichern ist zurzeit nicht möglich.

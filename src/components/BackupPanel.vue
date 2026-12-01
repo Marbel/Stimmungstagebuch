@@ -23,8 +23,8 @@ function onFileChange(event) {
     <div class="card-body p-4 sm:p-6">
       <h2 class="card-title">Sicherung</h2>
       <p class="text-base-content/80">
-        Deine Einträge werden nur in diesem Browser auf diesem Gerät gespeichert. Exportiere
-        deshalb regelmäßig eine Sicherung.
+        Wenn die Browserdaten gelöscht werden, gehen deine Einträge verloren. Exportiere deshalb
+        regelmäßig eine Sicherung.
       </p>
       <p class="text-base-content/80">
         Die Sicherungsdatei ist nicht verschlüsselt. Bewahre sie an einem sicheren Ort auf.

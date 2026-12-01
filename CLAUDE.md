@@ -40,6 +40,11 @@ Therapy Diagram is a web app that records a daily mood value (-10 to +10) and an
 
 Saved entries are tied to the address, so keep the port fixed.
 
+## Testing in a browser
+
+- Claude Code's built-in browser can be used to run and check the app. Start the dev server with the `therapy-diagram` configuration in `.claude/launch.json`.
+- The built-in browser may keep data between sessions. Use only made-up entries, and do not overwrite or delete entries that were there before the test.
+
 ## Structure
 
 - `js/`: entry rules, storage, backup and report data in plain JavaScript, with no Vue

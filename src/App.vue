@@ -36,6 +36,7 @@ const {
   selectDate,
   selectToday,
   save,
+  remove,
   importBackup,
   createBackup,
   createRawBackup,
@@ -118,6 +119,11 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
       <header class="mb-4 print:hidden">
         <h1 class="text-3xl font-bold">Stimmungstagebuch</h1>
         <p class="opacity-70">Deine Stimmung und etwas Positives für jeden Tag</p>
+        <p class="mt-3 rounded-box border border-base-300 bg-base-100 p-3 text-sm">
+          <strong>Deine Daten bleiben bei dir:</strong> Deine Einträge werden nur lokal in diesem
+          Browser auf diesem Gerät gespeichert. Sie werden nicht online gespeichert und nicht an
+          einen Server gesendet.
+        </p>
       </header>
 
       <nav aria-label="Ansicht" class="mb-4 flex gap-2 print:hidden">
@@ -161,6 +167,7 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
             @update:mood="setMood"
             @update:positive="setPositive"
             @save="save"
+            @delete="remove"
           />
           <!-- The live region stays in the page so that changes are announced. -->
           <div role="status" aria-live="polite">

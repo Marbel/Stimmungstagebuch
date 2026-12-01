@@ -212,6 +212,63 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     return true;
   }
 
+  /** Deletes the stored entry of the shown day, after the user has confirmed. */
+  async function remove() {
+    if (asking) return false;
+    // A form that just moved to a new day no longer shows the entry to delete.
+    if (checkDay()) return false;
+    const day = date.value;
+    const label = formatGerman(day);
+    let expected = baseline.value;
+    let question = `Den Eintrag für den ${label} löschen? Das kann nicht rückgängig gemacht werden.`;
+    if (dirty.value) question += ' Die ungespeicherte Eingabe wird auch verworfen.';
+
+    // The stored entry may change while a question is open, so it is read again
+    // after every answer.
+    for (;;) {
+      if (!(await ask(question, 'Löschen'))) return false;
+      if (date.value !== day) return false;
+      const fresh = reload();
+      if (!fresh.ok) {
+        say('error', STORAGE_MESSAGES[fresh.reason]);
+        return false;
+      }
+      const current = fresh.entries[day] ?? null;
+      if (current === null) {
+        // Deleted elsewhere. Unsaved input stays in the form.
+        if (dirty.value) baseline.value = null;
+        else fill();
+        say('info', `Für den ${label} ist kein Eintrag mehr gespeichert.`);
+        return false;
+      }
+      if (sameEntry(current, expected)) break;
+      expected = current;
+      question = `Der Eintrag für den ${label} wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Trotzdem löschen?`;
+    }
+
+    const result = store.removeEntry(day);
+    if (!result.ok) {
+      say(
+        'error',
+        result.reason === 'write-failed'
+          ? 'Löschen fehlgeschlagen. Der Eintrag ist noch gespeichert.'
+          : STORAGE_MESSAGES[result.reason],
+      );
+      return false;
+    }
+    entries.value = result.entries;
+    dayNeedsConfirm = false;
+    fill();
+    const deleted = `Eintrag für den ${label} gelöscht.`;
+    if (followsToday && day !== today.value) {
+      showDay(today.value);
+      say('success', `${deleted} Das Formular zeigt jetzt den ${formatGerman(today.value)}.`);
+    } else {
+      say('success', deleted);
+    }
+    return true;
+  }
+
   async function importBackup(text) {
     if (asking) return false;
     const parsed = parseBackup(text);
@@ -298,6 +355,7 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     selectDate,
     selectToday,
     save,
+    remove,
     importBackup,
     createBackup,
     createRawBackup,
