@@ -4,6 +4,8 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
 ### Added
 
 - V1: a report view for the past 7 days or a custom date range, with a preview on screen

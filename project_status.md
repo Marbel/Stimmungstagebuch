@@ -4,9 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-Version 0.1.0 (MVP) is released on `main`. All MVP items are tested. The app is not hosted yet.
-
-V1 is built on `feature/v1-print-report` and not merged. All V1 items are done and tested. A printout on paper has not been tried.
+Version 1.0.0 (V1) is released on `main`. All MVP and V1 items are done and tested. A printout on paper has not been tried. The app is not hosted yet.
 
 ## Milestones
 
@@ -16,7 +14,7 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 |---|---|---|
 | Specification | n/a | Done (the spec has no open questions) |
 | MVP: Record and keep entries | 0.1.0 | Released |
-| V1: Print the diagram | 1.0.0 | Done, not yet merged or released |
+| V1: Print the diagram | 1.0.0 | Released |
 
 ## Tested
 
@@ -49,7 +47,6 @@ V1, in Chromium through Playwright with made-up entries, in a temporary browser 
 ## Next steps
 
 1. Choose a web hosting provider before recording real entries.
-2. Commit V1, approve the merge into `main` and release 1.0.0.
 
 ## Open decisions
 
