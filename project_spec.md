@@ -68,8 +68,8 @@ Known limitations:
 - [x] Enter a mood value and an optional positive thing for today
 - [x] Pick an earlier date to add or change its entry
 - [x] See a list of saved entries
-- [ ] Entries are still there after closing and reopening the browser
-- [ ] Export and import a backup file
+- [x] Entries are still there after closing and reopening the browser
+- [x] Export and import a backup file
 - [x] A clear error message appears if saving fails
 
 ### V1: Print the diagram

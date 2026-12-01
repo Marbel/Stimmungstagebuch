@@ -4,7 +4,7 @@ Last updated: 2026-12-01
 
 ## Current state
 
-The MVP is built on the branch `feature/mvp`. It is committed there but not yet merged, and two milestone items still need a manual check.
+Version 0.1.0 (MVP) is released on `main`. All MVP items are tested. The app is not hosted yet.
 
 ## Milestones
 
@@ -13,7 +13,7 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 | Milestone | Version | Status |
 |---|---|---|
 | Specification | n/a | Done (the spec has no open questions) |
-| MVP: Record and keep entries | 0.1.0 | Built, manual checks pending |
+| MVP: Record and keep entries | 0.1.0 | Released |
 | V1: Print the diagram | 1.0.0 | Not started |
 
 ## Tested
@@ -24,18 +24,17 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 - Fixed: the date could not be changed with unsaved input, because the built-in browser blocks browser pop-ups. Warnings now use a dialog inside the app. In the built-in browser, cancelling and discarding on a date change work. The user confirmed that changing the date works now. The overwrite and import questions in the new dialog are covered by automated tests only.
 - The mood slider (-10 to +10), in the browser: choosing 0, arrow keys, the plus button, the labels at -10, +5 and +10, and a 375 px wide screen. It was not tried on a touchscreen.
 
+- Checked by the user, as reported on 2026-12-01: entries remain after closing and reopening the browser, and backup export and import work.
+
 ## To verify
 
-- Entries are still there after closing and reopening the browser. A test entry survived closing its tab and opening a new one in the built-in browser, but the browser itself was not restarted.
-- Export and import with a real download and the real file chooser. The earlier test captured the file contents and supplied the import file by script. In a later real click on export, no file appeared in the Downloads folder; the built-in browser may not save downloads, so check this in a normal browser.
 - Use on a real smartphone (only a narrow screen was simulated; this needs hosting).
 - The print layout fits on one page for typical ranges and for a month (V1, in a real print preview).
 
 ## Next steps
 
-1. Do the manual checks above.
-2. After approval, merge `feature/mvp` into `main`.
-3. Choose a web hosting provider before recording real entries.
+1. Choose a web hosting provider before recording real entries.
+2. Build V1 (print the diagram) on a new feature branch.
 
 ## Open decisions
 
