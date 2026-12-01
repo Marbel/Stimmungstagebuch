@@ -1,10 +1,11 @@
 <script setup>
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { createStore } from '../js/storage.js';
 import { useJournal } from './useJournal.js';
 import EntryForm from './components/EntryForm.vue';
 import EntryList from './components/EntryList.vue';
 import BackupPanel from './components/BackupPanel.vue';
+import ConfirmDialog from './components/ConfirmDialog.vue';
 
 // Reading window.localStorage can throw by itself, so it is only touched inside
 // these calls, where the store handles the error.
@@ -12,6 +13,10 @@ const store = createStore({
   getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
 });
+
+// The app has its own dialog, because browsers can block window.confirm. A
+// blocked question counts as "cancel", without the user ever seeing it.
+const confirmDialog = ref(null);
 
 const {
   today,
@@ -34,7 +39,10 @@ const {
   createBackup,
   createRawBackup,
   say,
-} = useJournal({ store, confirm: (text) => window.confirm(text) });
+} = useJournal({
+  store,
+  confirm: (text, confirmLabel) => confirmDialog.value.ask(text, confirmLabel),
+});
 
 function download(file) {
   if (!file) return;
@@ -139,5 +147,6 @@ const alertClass = { success: 'alert-success', error: 'alert-error', info: 'aler
         </div>
       </div>
     </main>
+    <ConfirmDialog ref="confirmDialog" />
   </div>
 </template>

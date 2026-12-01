@@ -18,16 +18,16 @@ Details are in [project_spec.md](project_spec.md#5-milestones).
 
 ## Tested
 
-- 61 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
-- In the built-in browser with made-up entries: saving, reloading the page, earlier days, typing a date, unsaved-input and changed-entry warnings (with simulated answers), invalid and cancelled imports, damaged stored data, a failed save, HTML shown as plain text, and a 375 px wide screen. The page loaded nothing from other servers.
+- 63 automated tests pass (`npm test`) and the production build succeeds (`npm run build`).
+- In the built-in browser with made-up entries: saving, reloading the page, earlier days, typing a date, unsaved-input and changed-entry warnings (with simulated answers, before the app had its own dialog), invalid and cancelled imports, damaged stored data, a failed save, HTML shown as plain text, and a 375 px wide screen. The page loaded nothing from other servers.
 - The midnight change is covered by automated tests only.
+- Fixed: the date could not be changed with unsaved input, because the built-in browser blocks browser pop-ups. Warnings now use a dialog inside the app. In the built-in browser, cancelling and discarding on a date change work. The user confirmed that changing the date works now. The overwrite and import questions in the new dialog are covered by automated tests only.
 - The mood slider (-10 to +10), in the browser: choosing 0, arrow keys, the plus button, the labels at -10, +5 and +10, and a 375 px wide screen. It was not tried on a touchscreen.
 
 ## To verify
 
-- Entries are still there after closing and reopening the browser (only a page reload was tested).
-- Export and import with a real download and the real file chooser (the test captured the file contents and supplied the import file by script).
-- The browser's own confirmation dialogs, including after changing the date with unsaved input.
+- Entries are still there after closing and reopening the browser. A test entry survived closing its tab and opening a new one in the built-in browser, but the browser itself was not restarted.
+- Export and import with a real download and the real file chooser. The earlier test captured the file contents and supplied the import file by script. In a later real click on export, no file appeared in the Downloads folder; the built-in browser may not save downloads, so check this in a normal browser.
 - Use on a real smartphone (only a narrow screen was simulated; this needs hosting).
 - The print layout fits on one page for typical ranges and for a month (V1, in a real print preview).
 

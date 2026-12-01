@@ -60,6 +60,18 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     message.value = null;
   };
 
+  // `confirm` may answer later. While a question is open, other actions are ignored.
+  let asking = false;
+
+  async function ask(text, confirmLabel) {
+    asking = true;
+    try {
+      return await confirm(text, confirmLabel);
+    } finally {
+      asking = false;
+    }
+  }
+
   /** Reads the stored data again. Returns the result of the store. */
   function reload() {
     const result = store.load();
@@ -103,7 +115,8 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     return true;
   }
 
-  function selectDate(next) {
+  async function selectDate(next) {
+    if (asking) return false;
     checkDay();
     if (!isValidIsoDate(next)) {
       say('error', 'Bitte wähle ein gültiges Datum.');
@@ -114,7 +127,9 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
       return false;
     }
     if (next === date.value) return true;
-    if (dirty.value && !confirm('Die ungespeicherte Eingabe verwerfen?')) return false;
+    if (dirty.value && !(await ask('Die ungespeicherte Eingabe verwerfen?', 'Verwerfen'))) {
+      return false;
+    }
     date.value = next;
     followsToday = next === today.value;
     dayNeedsConfirm = false;
@@ -124,13 +139,15 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     return true;
   }
 
-  function selectToday() {
+  async function selectToday() {
+    if (asking) return false;
     // The day is looked up now, because it may have changed since the page was drawn.
     checkDay();
     return selectDate(today.value);
   }
 
-  function save() {
+  async function save() {
+    if (asking) return false;
     // A form without input that just moved to a new day has nothing to save.
     if (checkDay()) return false;
     if (mood.value === null) {
@@ -141,29 +158,37 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
       say('error', 'Für zukünftige Tage kann nichts gespeichert werden.');
       return false;
     }
+    const day = date.value; // the day the user asked to save
     if (
       dayNeedsConfirm &&
-      !confirm(
-        `Heute ist der ${formatGerman(today.value)}. Wirklich für den ${formatGerman(date.value)} speichern?`,
-      )
+      !(await ask(
+        `Heute ist der ${formatGerman(today.value)}. Wirklich für den ${formatGerman(day)} speichern?`,
+        'Speichern',
+      ))
     ) {
       return false;
     }
 
-    const fresh = reload();
-    if (!fresh.ok) {
-      say('error', STORAGE_MESSAGES[fresh.reason]);
-      return false;
+    // The stored entry may change while a question is open, so it is read again
+    // after every answer.
+    let expected = baseline.value;
+    for (;;) {
+      const fresh = reload();
+      if (!fresh.ok) {
+        say('error', STORAGE_MESSAGES[fresh.reason]);
+        return false;
+      }
+      const current = fresh.entries[day] ?? null;
+      if (sameEntry(current, expected)) break;
+      const overwrite = await ask(
+        `Der Eintrag für den ${formatGerman(day)} wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Überschreiben?`,
+        'Überschreiben',
+      );
+      if (!overwrite) return false;
+      expected = current;
     }
-    const current = fresh.entries[date.value] ?? null;
-    if (
-      !sameEntry(current, baseline.value) &&
-      !confirm(
-        `Der Eintrag für den ${formatGerman(date.value)} wurde inzwischen geändert, zum Beispiel in einem anderen Tab. Überschreiben?`,
-      )
-    ) {
-      return false;
-    }
+    // A form without changes can move to a new day while a question is open.
+    if (date.value !== day) return false;
 
     const result = store.saveEntry(date.value, {
       mood: mood.value,
@@ -187,27 +212,33 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     return true;
   }
 
-  function importBackup(text) {
+  async function importBackup(text) {
+    if (asking) return false;
     const parsed = parseBackup(text);
     if (!parsed.ok) {
       say('error', IMPORT_FILE_MESSAGES[parsed.reason]);
       return false;
     }
-    const fresh = reload();
-    if (!fresh.ok) {
-      say('error', STORAGE_MESSAGES[fresh.reason]);
-      return false;
-    }
     const total = Object.keys(parsed.entries).length;
-    const conflicts = findConflicts(fresh.entries, parsed.entries);
-    if (
-      conflicts.length > 0 &&
-      !confirm(
+    // Asks again if more days would be overwritten after the answer.
+    const approved = new Set();
+    for (;;) {
+      const fresh = reload();
+      if (!fresh.ok) {
+        say('error', STORAGE_MESSAGES[fresh.reason]);
+        return false;
+      }
+      const conflicts = findConflicts(fresh.entries, parsed.entries);
+      if (conflicts.every((day) => approved.has(day))) break;
+      const accepted = await ask(
         `Tage in der Sicherung: ${total}. Bereits vorhandene Einträge, die überschrieben werden: ${conflicts.length}. Importieren?`,
-      )
-    ) {
-      say('info', 'Import abgebrochen. Nichts wurde geändert.');
-      return false;
+        'Importieren',
+      );
+      if (!accepted) {
+        say('info', 'Import abgebrochen. Nichts wurde geändert.');
+        return false;
+      }
+      conflicts.forEach((day) => approved.add(day));
     }
     const keepInput = dirty.value;
     const result = store.mergeEntries(parsed.entries);
