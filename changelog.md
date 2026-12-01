@@ -4,7 +4,15 @@ Version history of Therapy Diagram. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-01
+
 ### Added
 
 - Project specification (`project_spec.md`)
 - Project guidance, status and changelog documents
+- MVP: daily mood value and optional positive thing, with earlier days, in a German interface for PC and smartphone screens
+- MVP: list of saved entries, stored in the browser
+- MVP: backup export and import, with a confirmation before existing days are overwritten
+- MVP: protection against overwriting damaged data or entries changed elsewhere
+- Mood scale from -10 (depression) to +10 (manic), entered with a slider
+- Vue 3 interface built with Vite, Tailwind CSS and daisyUI, with light and dark themes
