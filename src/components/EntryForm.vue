@@ -1,7 +1,7 @@
 <script setup>
 import { nextTick, ref, useId } from 'vue';
 import { formatGerman } from '../../js/dates.js';
-import { MAX_POSITIVE_LENGTH } from '../../js/entries.js';
+import { MAX_EVENT_LENGTH, MAX_POSITIVE_LENGTH } from '../../js/entries.js';
 import MoodPicker from './MoodPicker.vue';
 
 const props = defineProps({
@@ -9,6 +9,7 @@ const props = defineProps({
   today: { type: String, required: true },
   mood: { type: Number, default: null },
   positive: { type: String, default: '' },
+  event: { type: String, default: '' },
   existing: { type: Boolean, default: false },
   dirty: { type: Boolean, default: false },
   blocked: { type: Boolean, default: false },
@@ -18,6 +19,7 @@ const emit = defineEmits([
   'today',
   'update:mood',
   'update:positive',
+  'update:event',
   'save',
   'delete',
 ]);
@@ -25,6 +27,8 @@ const emit = defineEmits([
 const dateId = useId();
 const positiveId = useId();
 const counterId = useId();
+const eventId = useId();
+const eventCounterId = useId();
 const blockedId = useId();
 
 const dateInput = ref(null);
@@ -117,6 +121,26 @@ function onSubmit() {
       </div>
 
       <MoodPicker :model-value="mood" @update:model-value="emit('update:mood', $event)" />
+
+      <div>
+        <label :for="eventId" class="mb-1 block text-sm font-semibold">
+          Besonderes Ereignis (optional)
+        </label>
+        <input
+          :id="eventId"
+          type="text"
+          class="input h-11 w-full text-base"
+          :maxlength="MAX_EVENT_LENGTH"
+          :value="event"
+          :aria-describedby="eventCounterId"
+          @input="emit('update:event', $event.target.value)"
+          @keydown.enter.prevent
+        />
+        <p :id="eventCounterId" class="mt-1 text-right text-xs text-base-content/70 tabular-nums">
+          {{ event.length }} / {{ MAX_EVENT_LENGTH }}
+          <span class="sr-only">Zeichen</span>
+        </p>
+      </div>
 
       <div>
         <label :for="positiveId" class="mb-1 block text-sm font-semibold">

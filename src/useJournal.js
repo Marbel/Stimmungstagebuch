@@ -3,7 +3,7 @@
 
 import { computed, ref } from 'vue';
 import { formatGerman, isValidIsoDate, todayIso } from '../js/dates.js';
-import { normalizePositive } from '../js/entries.js';
+import { normalizeLine } from '../js/entries.js';
 import { backupFileName, findConflicts, parseBackup, serializeBackup } from '../js/backup.js';
 
 const STORAGE_MESSAGES = {
@@ -24,13 +24,19 @@ const IMPORT_FILE_MESSAGES = {
 };
 
 const sameEntry = (a, b) =>
-  a === b || (a !== null && b !== null && a.mood === b.mood && a.positive === b.positive);
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    a.mood === b.mood &&
+    a.positive === b.positive &&
+    a.event === b.event);
 
 export function useJournal({ store, confirm, getToday = todayIso }) {
   const today = ref(getToday());
   const date = ref(today.value);
   const mood = ref(null);
   const positive = ref('');
+  const event = ref(''); // the notable event of the day
   const entries = ref({});
   const storageProblem = ref(null); // reason why the stored data cannot be read
   const message = ref(null); // { type: 'success' | 'error' | 'info', text }
@@ -42,7 +48,8 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
   const dirty = computed(
     () =>
       mood.value !== (baseline.value?.mood ?? null) ||
-      positive.value !== (baseline.value?.positive ?? ''),
+      positive.value !== (baseline.value?.positive ?? '') ||
+      event.value !== (baseline.value?.event ?? ''),
   );
   const hasStoredEntry = computed(() => Object.hasOwn(entries.value, date.value));
   const blocked = computed(
@@ -85,6 +92,7 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     baseline.value = stored ? { ...stored } : null;
     mood.value = stored?.mood ?? null;
     positive.value = stored?.positive ?? '';
+    event.value = stored?.event ?? '';
   }
 
   function showDay(day) {
@@ -192,7 +200,8 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
 
     const result = store.saveEntry(date.value, {
       mood: mood.value,
-      positive: normalizePositive(positive.value),
+      positive: normalizeLine(positive.value),
+      event: normalizeLine(event.value),
     });
     if (!result.ok) {
       say('error', STORAGE_MESSAGES[result.reason]);
@@ -343,6 +352,7 @@ export function useJournal({ store, confirm, getToday = todayIso }) {
     date,
     mood,
     positive,
+    event,
     entries,
     message,
     dirty,

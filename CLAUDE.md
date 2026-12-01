@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## Project
 
-Therapy Diagram is a web app that records a daily mood value (-10 to +10) and an optional positive thing, and prints them as a diagram.
+Therapy Diagram is a web app that records a daily mood value (-10 to +10), an optional positive thing and an optional notable event, and prints them as a diagram.
 
 ## Documentation
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { formatGerman, weekdayGerman } from '../../js/dates.js';
-import { listFontSize } from '../../js/report.js';
+import { eventsHeight, listFontSize, showsEventText } from '../../js/report.js';
 import MoodChart from './MoodChart.vue';
 
 const props = defineProps({
@@ -10,7 +10,15 @@ const props = defineProps({
   report: { type: Object, required: true },
 });
 
-const fontSize = computed(() => listFontSize(props.report.positives));
+const fontSize = computed(() =>
+  listFontSize(
+    props.report.positives,
+    eventsHeight(props.report.days.length, props.report.events),
+  ),
+);
+const legend = computed(() =>
+  showsEventText(props.report.days.length) ? [] : props.report.events,
+);
 const hasEntries = computed(() => props.report.segments.length > 0);
 
 // The sheet always has its paper size, so that the preview breaks lines like the
@@ -42,9 +50,26 @@ onBeforeUnmount(() => observer?.disconnect());
         </p>
       </header>
 
-      <MoodChart class="mt-[3mm]" :days="report.days" :segments="report.segments" />
+      <MoodChart
+        class="mt-[3mm]"
+        :days="report.days"
+        :segments="report.segments"
+        :events="report.events"
+      />
 
-      <section class="mt-[3mm]">
+      <!-- One running line, to save height. The axis shows the date of each number. -->
+      <section v-if="legend.length" class="mt-[1mm] text-[8pt] leading-[1.35]">
+        <h3 class="mr-[3mm] inline font-bold">Besondere Ereignisse:</h3>
+        <ol class="inline">
+          <li v-for="item in legend" :key="item.date" class="mr-[4mm] inline-block max-w-full">
+            <span class="font-bold tabular-nums">[{{ item.number }}]</span>
+            <span class="sr-only">{{ formatGerman(item.date) }}: </span>
+            {{ item.text }}
+          </li>
+        </ol>
+      </section>
+
+      <section :class="legend.length ? 'mt-[1.5mm]' : 'mt-[3mm]'">
         <h3 class="mb-[1.5mm] border-b border-black text-[11pt] font-bold">Positives</h3>
         <p v-if="report.positives.length === 0" class="text-[10pt]">
           {{
@@ -57,7 +82,8 @@ onBeforeUnmount(() => observer?.disconnect());
           <li
             v-for="item in report.positives"
             :key="item.date"
-            class="flex break-inside-avoid gap-[3mm] pb-[1mm]"
+            class="flex break-inside-avoid gap-[3mm]"
+            :class="legend.length ? 'pb-[0.5mm]' : 'pb-[1mm]'"
           >
             <span class="w-[9.5em] shrink-0 font-semibold tabular-nums">
               {{ weekdayGerman(item.date).slice(0, 2) }} {{ formatGerman(item.date) }}

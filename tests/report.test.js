@@ -6,11 +6,14 @@ import {
   axisLabels,
   buildReport,
   checkRange,
+  eventsHeight,
   listFontSize,
+  markerRows,
   pastWeek,
+  showsEventText,
 } from '../js/report.js';
 
-const entry = (mood, positive = '') => ({ mood, positive });
+const entry = (mood, positive = '', event = '') => ({ mood, positive, event });
 const daysFrom = (start, count) =>
   Array.from({ length: count }, (_, i) => ({ date: addDays(start, i), mood: null }));
 const short = (date) => weekdayGerman(date).slice(0, 2);
@@ -134,4 +137,42 @@ test('the list font shrinks for fuller lists but never below 8 pt', () => {
   assert.equal(listFontSize(list(6, 200)), 11);
   assert.equal(listFontSize(list(7, 200)), 10);
   assert.equal(listFontSize(list(31, 200)), 8);
+});
+
+test('numbers the events of a range, oldest first, and leaves out empty ones', () => {
+  const entries = {
+    '2026-11-03': entry(2, '', 'Besuch'),
+    '2026-11-01': entry(1, '', ' Prüfung '),
+    '2026-11-02': entry(0, 'Tee', '  '),
+  };
+  assert.deepEqual(buildReport(entries, '2026-11-01', '2026-11-03').events, [
+    { index: 0, date: '2026-11-01', text: 'Prüfung', number: 1 },
+    { index: 2, date: '2026-11-03', text: 'Besuch', number: 2 },
+  ]);
+});
+
+test('event text stands below the date for up to 16 days', () => {
+  assert.ok(showsEventText(1));
+  assert.ok(showsEventText(16));
+  assert.equal(showsEventText(17), false);
+});
+
+test('event numbers that would overlap move to another row', () => {
+  const events = [0, 1, 2, 3, 8].map((index) => ({ index }));
+  const rows = markerRows(
+    events,
+    ({ index }) => index * 2,
+    () => 4,
+    0.5,
+  ).map(({ row }) => row);
+  assert.deepEqual(rows, [0, 1, 2, 0, 0]);
+});
+
+test('events take space from the list', () => {
+  const events = (count) => Array.from({ length: count }, () => ({ text: 'x'.repeat(40) }));
+  assert.equal(eventsHeight(31, []), 0);
+  assert.ok(eventsHeight(14, events(3)) > eventsHeight(7, events(3)));
+  assert.ok(eventsHeight(31, events(31)) > eventsHeight(31, events(4)));
+  const list = Array.from({ length: 14 }, () => ({ text: 'x'.repeat(45) }));
+  assert.ok(listFontSize(list, 45) < listFontSize(list));
 });
